@@ -5,7 +5,8 @@
 The Pixel Art Builder follows the wintermuted internationalization standard,
 `i18n/STANDARD.md` in [wintermuted/corpo](https://github.com/wintermuted/corpo).
 Its catalogs are in
-`src/i18n/locales/` and it uses `setupI18n` from `src/lib/i18n/`, with a language picker in the
+`apps/pixel-art-builder/src/i18n/locales/` and it uses `setupI18n` from
+`@pixel-art-builder/i18n` (`packages/i18n`), with a language picker in the
 editor and credits headers. The catalogs are split by area (`enSheet`,
 `enErrors`, `enMessages`) and typed against English.
 
@@ -14,7 +15,7 @@ editor and credits headers. The catalogs are split by area (`enSheet`,
   the `enErrors` catalog, so the domain code, the canvas server and the tests keep
   English text and do not need i18next.
 - Notices, errors and status lines that stay on screen are kept as a `Message`
-  from `src/i18n/message.ts` and translated with `messageText(t, message)` when
+  from `apps/pixel-art-builder/src/i18n/message.ts` and translated with `messageText(t, message)` when
   they render, so they follow a language switch. A `PixelArtError` behind an error
   stays data too: `causeMessage(cause)` and `failureMessage(result)` turn it into a
   nested message, and the canvas server's draft warning reaches the notice as an
@@ -41,9 +42,15 @@ editor and credits headers. The catalogs are split by area (`enSheet`,
 
 ## Checks
 
-- `src/i18n/catalogs.spec.ts` runs corpo's `checkCatalogs` as part of `npm test`.
-- `npm run pseudo-locale` loads each view and dialog in `en-XA` and `en-Arab`
-  (see `e2e/pseudo-locale.e2e.ts`). Views are reached by clicking, so new ones go
+- `npm run lint` runs corpo's `.oxlintrc.i18n.json`: `react/jsx-no-literals` fails on text in JSX
+  that isn't in a catalog, and `wintermuted-i18n/active-locale` fails on `Intl` formatters and
+  `toLocale*String()` calls without the active locale. Stylelint, with corpo's
+  `.stylelintrc.i18n.json`, fails on physical CSS such as `margin-left`.
+- Development and test builds call `installPseudoFormats()`, so dates and numbers in `en-XA`
+  and `en-Arab` format differently from US English.
+- `apps/pixel-art-builder/src/i18n/catalogs.spec.ts` runs corpo's `checkCatalogs` as part of `npm test`.
+- `npm run e2e` loads each view and dialog in `en-XA` and `en-Arab`
+  (see `apps/pixel-art-builder/e2e/pseudo-locale.e2e.ts`). Views are reached by clicking, so new ones go
   in that spec. Parts of a sentence that are content, such as an artwork name,
   are matched by the value of `{{name}}` in the message.
 

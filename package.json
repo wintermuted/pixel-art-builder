@@ -3,33 +3,24 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
   "engines": {
     "node": ">=26"
   },
   "scripts": {
-    "dev": "vite",
-    "build": "tsc && vite build",
-    "preview": "vite preview",
-    "typecheck": "tsc --noEmit",
-    "lint": "oxlint --max-warnings 0 src canvas-server e2e vite.config.ts playwright.config.ts",
-    "test": "vitest run",
-    "test:watch": "vitest",
-    "a11y": "node --test e2e/a11y.e2e.mjs",
-    "pseudo-locale": "playwright test",
+    "dev": "nx run @pixel-art-builder/app:dev",
+    "build": "nx run-many -t build",
+    "lint": "oxlint --max-warnings 0 . && stylelint \"**/*.css\" --allow-empty-input",
     "format": "oxfmt --write .",
     "format:check": "oxfmt --check .",
+    "typecheck": "nx run-many -t typecheck",
+    "test": "nx run-many -t test",
+    "e2e": "nx run @pixel-art-builder/app:e2e",
     "lockfile:normalize": "node scripts/lockfile-registry.mjs package-lock.json",
     "lockfile:check": "node scripts/lockfile-registry.mjs --check package-lock.json"
-  },
-  "dependencies": {
-    "@wintermuted/ui-react": "^1.1.0",
-    "@wintermuted/ui-theme": "^1.0.2",
-    "i18next": "^27.1.3",
-    "i18next-browser-languagedetector": "^8.3.0",
-    "lucide-react": "^1.73.0",
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1",
-    "react-i18next": "^18.0.2"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
@@ -44,15 +35,30 @@
     "@vitejs/plugin-react": "^6.3.0",
     "eslint-plugin-jsdoc": "65.8.0",
     "jsdom": "^31.0.1",
+    "nx": "24.1.1",
     "oxfmt": "^0.79.0",
     "oxlint": "^1.94.0",
     "playwright": "1.60.0",
+    "stylelint": "^18.2.0",
     "typescript": "~6.0.3",
     "vite": "^8.3.8",
     "vitest": "5.1.0"
   },
+  "//": [
+    "overrides: nx 24.1.1 pins minimatch 11.0.8, which is vulnerable (GHSA-3924-r96c-gp9w). Remove these overrides when nx depends on minimatch >=11.0.10."
+  ],
+  "overrides": {
+    "nx": {
+      "minimatch": "^11.0.13"
+    },
+    "@nx/devkit": {
+      "minimatch": "^11.0.13"
+    }
+  },
   "allowScripts": {
     "esbuild": true,
+    "nx": true,
+    "@parcel/watcher": true,
     "fsevents": false
   }
 }

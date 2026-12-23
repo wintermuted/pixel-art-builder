@@ -4,7 +4,14 @@
   "plugins": ["eslint", "typescript", "react"],
   "categories": { "correctness": "off" },
   "env": { "browser": true, "es2020": true },
-  "ignorePatterns": ["**/node_modules/**", "**/dist/**", "**/build/**", "**/coverage/**"],
+  "ignorePatterns": [
+    "**/node_modules/**",
+    "**/dist/**",
+    "**/coverage/**",
+    "playwright-report",
+    "test-results",
+    ".nx"
+  ],
   "settings": {
     "jsx-a11y": {
       "components": { "Button": "button", "Input": "input" }
@@ -99,8 +106,12 @@
       "rules": { "typescript/no-explicit-any": "off" }
     },
     {
-      "files": ["**/*.cjs", "**/*.mts", "**/*config.ts"],
+      "files": ["**/*.cjs", "**/*.mjs", "**/*.mts", "**/*config.ts"],
       "env": { "node": true }
+    },
+    {
+      "files": ["**/*.cjs"],
+      "rules": { "typescript/no-var-requires": "off" }
     }
   ]
 }

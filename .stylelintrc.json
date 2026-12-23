@@ -1,0 +1,4 @@
+{
+  "extends": ["./.stylelintrc.i18n.json"],
+  "ignoreFiles": ["dist/**", "coverage/**", "playwright-report/**", "test-results/**"]
+}

@@ -11,7 +11,7 @@ const send = (message) => protocolWrite(`${JSON.stringify(message)}\n`);
 process.stdout.write = process.stderr.write.bind(process.stderr);
 
 const root = process.env.PIXEL_ART_ROOT;
-const appDirectory = root;
+const appDirectory = join(root, 'apps', 'pixel-art-builder');
 let server;
 let service;
 let lock;
