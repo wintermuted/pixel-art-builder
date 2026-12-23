@@ -2,7 +2,7 @@
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { acquireWorktreeLock } from '../../../.github/extensions/pixel-art-builder/worktree-lock.mjs';
+import { acquireWorktreeLock } from '../.github/extensions/pixel-art-builder/worktree-lock.mjs';
 import { CanvasService } from './plugin';
 
 let root: string;

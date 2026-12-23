@@ -1,4 +1,4 @@
-import type { Translation } from '@game-of-life/i18n';
+import type { Translation } from '../../lib/i18n';
 import type enSheet from './enSheet';
 
 /** The Spanish translations for spritesheets and combined GIFs. */

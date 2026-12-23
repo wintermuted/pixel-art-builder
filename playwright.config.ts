@@ -4,7 +4,7 @@ const PORT = 4174;
 const ORIGIN = `http://127.0.0.1:${PORT}`;
 // Production builds drop the pseudo-locales, so the pages are served from an `e2e` mode build.
 // It goes under node_modules so it never overwrites the production build in `build/`.
-const OUT_DIR = '../../node_modules/.cache/pseudo-locale/pixel-art-app';
+const OUT_DIR = 'node_modules/.cache/pseudo-locale';
 
 export default defineConfig({
   testDir: './e2e',

@@ -1,14 +1,9 @@
 // Checks each Pixel Art Builder view and dialog against WCAG 2.2 AA with axe, in light
 // and dark themes. Runs against the production build:
-// `npx nx run @game-of-life/pixel-art-app:a11y`.
+// `npm run build && npm run a11y`.
 import path from 'node:path';
 import { after, before, describe, test } from 'node:test';
-import {
-  THEMES,
-  expectNoViolations,
-  launchBrowser,
-  startPreview,
-} from '../../../tools/a11y/pages.mjs';
+import { THEMES, expectNoViolations, launchBrowser, startPreview } from '../tools/a11y/pages.mjs';
 
 const configFile = path.resolve(import.meta.dirname, '../vite.config.ts');
 

@@ -1,4 +1,4 @@
-import type { Translation } from '@game-of-life/i18n';
+import type { Translation } from '../../lib/i18n';
 import type en from './en';
 import esErrors from './esErrors';
 import esMessages from './esMessages';

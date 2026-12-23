@@ -1,0 +1,64 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Check the lockfile resolves from the public npm registry
+        run: npm run lockfile:check
+      - name: Check formatting with Oxfmt
+        run: npm run format:check
+      - name: Lint
+        run: npm run lint
+      - name: Require JSDoc comments
+        run: npx oxlint -c .oxlintrc.jsdoc.json -A all --max-warnings 0 .
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Test
+        run: npm test
+      - name: Build
+        run: npm run build
+
+  browser-checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # The lockfile's Playwright image already has Chromium and its system libraries.
+    container:
+      image: mcr.microsoft.com/playwright:v1.60.0-noble
+      options: --user 1001 --ipc=host
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Confirm the image has the lockfile's Chromium
+        run: node .github/scripts/playwright-image.cjs
+      - name: Check pages against WCAG 2.2 AA
+        run: npm run build && npm run a11y
+      - name: Check pages for hard-coded text and layouts that break in the pseudo-locales
+        run: npm run pseudo-locale

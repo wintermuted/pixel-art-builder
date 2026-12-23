@@ -10,20 +10,15 @@ export default defineConfig({
   plugins: [react()],
   root: packageDirectory,
   base: process.env.VITE_BASE_URL || '/',
-  resolve: {
-    alias: {
-      // Only the generic canvas helpers; the Life grid components stay out of this bundle.
-      '@game-of-life/ui-grid/canvas': path.resolve(packageDirectory, '../ui-grid/src/canvas.ts'),
-      '@game-of-life/i18n': path.resolve(packageDirectory, '../i18n/src/index.ts'),
-    },
-  },
   server: {
     port: 3100,
     strictPort: false,
     fs: {
       strict: true,
-      allow: ['.', '../ui-grid/src', '../i18n/src', '../../node_modules'].map((directory) =>
-        path.resolve(packageDirectory, directory),
+      // Only the app's own files: the repository root also holds the canvas's pixel-art/
+      // artwork, git data and configuration, none of which may be readable over HTTP.
+      allow: ['index.html', 'canvas.html', 'src', 'node_modules'].map((entry) =>
+        path.resolve(packageDirectory, entry),
       ),
     },
   },

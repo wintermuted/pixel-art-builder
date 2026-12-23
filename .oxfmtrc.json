@@ -1,0 +1,17 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "singleQuote": true,
+  "tabWidth": 2,
+  "endOfLine": "lf",
+  "sortPackageJson": false,
+  "ignorePatterns": [
+    "**/node_modules/**",
+    "**/build/**",
+    "**/coverage/**",
+    "package-lock.json",
+    "scripts/lockfile-registry.mjs",
+    "tools/jsdoc-scope-plugin.mjs",
+    "src/lib/i18n/pseudo-locale.ts",
+    "tools/i18n/**"
+  ]
+}

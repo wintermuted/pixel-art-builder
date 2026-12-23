@@ -1,9 +1,4 @@
-import {
-  addPseudoLocales,
-  setupI18n,
-  syncDocumentLanguage,
-  syncDocumentTitle,
-} from '@game-of-life/i18n';
+import { addPseudoLocales, setupI18n, syncDocumentLanguage, syncDocumentTitle } from '../lib/i18n';
 import en from './locales/en';
 import es from './locales/es';
 

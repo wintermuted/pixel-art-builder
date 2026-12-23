@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { LANGUAGE_OPTIONS } from '@game-of-life/i18n';
+import { LANGUAGE_OPTIONS } from '../lib/i18n';
 import { LanguageSelector } from '@wintermuted/ui-react';
 
 /** Lets the user switch the editor between English and Spanish. */

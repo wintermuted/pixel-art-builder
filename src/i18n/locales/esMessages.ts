@@ -1,4 +1,4 @@
-import type { Translation } from '@game-of-life/i18n';
+import type { Translation } from '../../lib/i18n';
 import type enMessages from './enMessages';
 
 /** The Spanish translations for the notices and error prefixes. */

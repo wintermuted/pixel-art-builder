@@ -16,11 +16,7 @@
     "noFallthroughCasesInSwitch": true,
     "esModuleInterop": true,
     "forceConsistentCasingInFileNames": true,
-    "types": ["vite/client", "vitest/globals", "@testing-library/jest-dom/vitest", "node"],
-    "paths": {
-      "@game-of-life/ui-grid/canvas": ["../ui-grid/src/canvas.ts"],
-      "@game-of-life/i18n": ["../i18n/src/index.ts"]
-    }
+    "types": ["vite/client", "vitest/globals", "@testing-library/jest-dom/vitest", "node"]
   },
   "include": ["src", "canvas-server", "vite.config.ts"]
 }

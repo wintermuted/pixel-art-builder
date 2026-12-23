@@ -1,11 +1,13 @@
 # Pixel Art Builder
 
-A standalone browser editor for small, transparent pixel art. It is a separate
-Nx/Vite application (`@game-of-life/pixel-art-app`) and is **not** part of the
-Game of Life app, Storybook, or the GitHub Pages deployment.
+A standalone browser editor for small, transparent pixel art, built with Vite,
+React and Wintermuted UI. It was split out of
+[wintermuted/game-of-life](https://github.com/wintermuted/game-of-life) with its
+history.
 
 ```bash
-npm run dev:pixel-art          # http://localhost:3100
+npm ci
+npm run dev                    # http://localhost:3100
 ```
 
 ## Features (phase 1)
@@ -217,7 +219,7 @@ recover by hand, the `document` field of a draft file is a valid `.pixel.json`.
   and panel id as headers (never in a request URL), plus the expected `Host`, same
   `Origin` and a JSON body of at most about 4 MB. `/` and `index.html` return 404 on
   the canvas origin,
-  and Vite file serving is limited to this package, `ui-grid/src` and
+  and Vite file serving is limited to the two HTML entries, `src/` and
   `node_modules`, so the rest of the worktree (including `pixel-art/`) is not
   readable over HTTP.
 - IDs are validated; the artwork and draft directories must be real directories
@@ -286,15 +288,17 @@ only; artwork colors are document data and are never recolored.
 | `canvas-server/`                     | Node backend: contained atomic files, coordinator, HTTP API.                           |
 
 Canvas geometry, hit-testing, colored-cell drawing and stroke line
-interpolation come from `@game-of-life/ui-grid/canvas` (aliased to
-`packages/ui-grid/src/canvas.ts`). That module has no Life or engine types, and
-the Life grid itself uses the same helpers; nothing here imports `LifeGrid` or
-the simulator.
+interpolation come from `src/lib/canvas.ts`. It and the shared i18next setup in
+`src/lib/i18n/` are copies of the Game of Life `ui-grid` canvas helpers and
+`i18n` package, taken when this app moved to its own repository; they are
+maintained here independently.
 
 ## Testing
 
 ```bash
-cd packages/pixel-art-app && npx vitest run
+npm test                       # unit and component tests
+npm run build && npm run a11y  # axe checks against the production build
+npm run pseudo-locale          # Playwright checks in en-XA and en-Arab
 ```
 
 Tests cover strict validation, the version 2 palette/rows codec and version 1

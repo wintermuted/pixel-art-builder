@@ -1,9 +1,9 @@
 // Loads each Pixel Art Builder view and dialog in both pseudo-locales and fails on text that
 // did not come from a catalog, a wrong <html lang> or dir, and sideways scrolling.
-// Run with `npx nx run @game-of-life/pixel-art-app:pseudo-locale`.
+// Run with `npm run pseudo-locale`.
 import { test, type Page } from '@playwright/test';
-import { pseudoLocalizeCatalog, type PseudoLocale } from '../../i18n/src/pseudo-locale';
-import { expectPseudoLocalized } from '../../../tools/i18n/pseudo-locale-page';
+import { pseudoLocalizeCatalog, type PseudoLocale } from '../src/lib/i18n/pseudo-locale';
+import { expectPseudoLocalized } from '../tools/i18n/pseudo-locale-page';
 import en from '../src/i18n/locales/en';
 
 const LOCALES: PseudoLocale[] = ['en-XA', 'en-Arab'];

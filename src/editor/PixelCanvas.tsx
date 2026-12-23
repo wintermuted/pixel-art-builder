@@ -1,11 +1,5 @@
 import { useEffect, useMemo, useRef } from 'react';
-import {
-  CellIndex,
-  fillCell,
-  getCellStride,
-  getCellsAlongLine,
-  hitTestCell,
-} from '@game-of-life/ui-grid/canvas';
+import { CellIndex, fillCell, getCellStride, getCellsAlongLine, hitTestCell } from '../lib/canvas';
 import { PixelImage } from '../domain';
 import { ViewSettings, backdropColor, getPixelLayout } from './view';
 

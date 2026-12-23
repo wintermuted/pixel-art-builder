@@ -1,0 +1,95 @@
+# Pixel Art Builder
+
+Standalone Vite/React 19 browser editor for small, transparent pixel art, also served
+as a worktree-local Copilot canvas by `.github/extensions/pixel-art-builder/`. Read
+[README.md](../README.md) before structural changes.
+
+## Layout
+
+- `src/domain/`: pure document model, validation, history, PNG/GIF encoders; no React.
+- `src/storage/`, `src/canvas/`: browser and Copilot-canvas `ArtworkStore` implementations.
+- `src/editor/`: React UI; `src/i18n/`: app catalogs and error/message helpers.
+- `src/lib/`: canvas geometry helpers and the shared i18next setup, copied from
+  wintermuted/game-of-life and maintained here.
+- `canvas-server/`: Node backend for the Copilot canvas (files, coordinator, HTTP API).
+- Keep Vite `server.fs.allow` limited to the app's own files; the repository root also
+  holds the canvas's `pixel-art/` artwork, which must never be served over HTTP.
+
+## Conventions
+
+- Prefer pure functions; never mutate inputs (documents, frames, pixels).
+- Use explicit return types, interfaces for object shapes, and no `any` outside tests.
+- Keep authored source and test files at 500 total lines or fewer (Oxlint `max-lines`);
+  split by responsibility. Never add exemptions or suppressions.
+- Generic components come from `@wintermuted/ui-react`, styled by the single
+  `@wintermuted/ui-theme/index.css` import. Prefer theme classes over custom CSS.
+- Never change the stored document `format` identifier; saved artwork depends on it.
+
+<!-- Begin JSDoc instruction snippet -->
+
+## Doc comments
+
+This repository documents its TypeScript code with JSDoc comments, following the [wintermuted JSDoc standard](https://github.com/wintermuted/corpo/blob/main/jsdoc/STANDARD.md). When you add or change TypeScript code, write or update the doc comments for the declarations you add or change, in the same change.
+
+- Document every module-level function, class, interface, type alias and enum, exported or not; every exported constant; and every non-private member of those classes, interfaces and object types. Functions include arrow functions assigned to constants.
+- Comments are not required for tests, stories, config files, `.d.ts` files, generated code, private class members, nested functions, inline callbacks and inline object types. JavaScript files are out of scope.
+- Use `/** */` comments with no `{type}` annotations. TypeScript already has the types.
+- Start with a one-sentence summary that ends with a period. Use a verb phrase for functions, methods, hooks and components ("Returns ...", "Creates ...", "Shows ..."), and a noun phrase for classes, types, constants and properties ("The ..."). Start booleans with "Whether" and callbacks with "Called when". Don't start with the name, "This function" or "Helper".
+- Say what the declaration is for and what the signature doesn't show: units, valid ranges, special values such as `undefined`, side effects and errors. Don't repeat the name or the type, describe the implementation, or mention tickets or history. When the summary says everything, stop there.
+- Tags, in this order:
+  - `@param name - Description.` when a parameter has something its name and type don't show. If you write one, write one for every parameter, in order. Don't write one for a destructured parameter.
+  - `@returns Description.` when the summary doesn't say what is returned or misses cases. Never for `void` or React components.
+  - ``@throws `ErrorClass` if condition.`` for each error the function throws itself.
+  - `@default value` only on a React component prop whose default the repository's documentation tooling reads, in addition to "Defaults to ..." in the description.
+  - `@example` only when the way to call it isn't obvious.
+  - `@deprecated Use {@link Replacement} instead.` on anything callers should stop using.
+  - Don't use `@type`, `@typedef`, `@property`, `@template` or other tags that repeat what TypeScript knows. Write defaults as "Defaults to ..." in the description.
+- Overloads: comment each overload signature, not the implementation.
+- React: comment the component with what the user sees or can do, and document every prop on its props type. Don't write `@param props` or `@returns` on a component.
+- Existing comments: keep accurate ones, fix wrong or out-of-date ones, and remove `{type}` annotations.
+- When the task is to add doc comments to existing code, change comments only: no code changes, renames or formatting changes. Mention any bugs you find in the pull request description instead of fixing them.
+- Check the files you changed with `npx oxlint -c .oxlintrc.jsdoc.json -A all <path>`, or `npx eslint -c eslint.jsdoc.config.js <path>` in repositories that lint with ESLint, and add any missing comments it reports.
+
+<!-- End JSDoc instruction snippet -->
+
+<!-- Begin accessibility instruction snippet -->
+
+## Accessibility
+
+This repo follows the wintermuted accessibility standard: WCAG 2.2 Level AA, described in `accessibility/STANDARD.md` in wintermuted/corpo.
+
+- Keep the shared accessibility lint config (`.oxlintrc.a11y.json`, or `eslint.a11y.config.js` in ESLint repos) identical to the corpo copy. Put repo-specific component mappings and rule options in this repo's own lint config.
+- Don't turn off a jsx-a11y rule, a Storybook a11y test or an axe rule to make CI pass. Fix the barrier, or scope the exclusion as narrowly as possible with a reason and a link to an issue labeled `a11y`.
+- Give every new page a Playwright axe check. Where this repo has Storybook, give every new component a story so the a11y addon tests it.
+- Passing the automated checks doesn't prove a page is accessible. Before a public release, still check keyboard-only use, a screen reader, 200% zoom and 320px reflow, reduced motion, and contrast in every theme.
+
+<!-- End accessibility instruction snippet -->
+
+<!-- Begin internationalization instruction snippet -->
+
+## Internationalization
+
+This repo follows the wintermuted internationalization standard, described in `i18n/STANDARD.md` in wintermuted/corpo. The app is ready to translate: English is the source locale, and every language is a catalog.
+
+- Put all user-facing text in the i18next catalog and render it with `t()` or `<Trans>`. That includes text in JSX, the `alt`, `aria-*`, `label`, `placeholder` and `title` attributes, the page title, toasts and error messages. Use interpolation (`"Signed in as {{name}}"`), never concatenation, and plural keys (`_one`, `_other`) with `count`.
+- Add every new key to the English catalog. Give every other language the same keys and the plural forms `Intl.PluralRules` lists for it.
+- Format dates, times, numbers, currency, units, lists and relative times with `Intl` and the active locale. Never call `toLocale*String()` without a locale or hard-code `en-US`, and label a place's time with its time zone. Use locale-independent formats, such as `toISOString()`, for CSV, URLs, APIs and logs.
+- Use CSS logical properties (`margin-inline-start`, `inset-inline-end`) instead of `left` and `right`, and mirror icons that point in a direction when `dir` is `rtl`. Don't give text containers fixed widths.
+- APIs return error codes, and the UI turns each one into a message.
+- Keep the copied files unchanged: `.oxlintrc.i18n.json` (or `eslint.i18n.config.js`), `pseudo-locale.ts`, `catalog-check.ts` and `pseudo-locale-page.ts`. Don't turn off `react/jsx-no-literals`, skip a pseudo-locale page check, or add text to the helper's `allow` list to make CI pass. Translate the text, or add the narrowest exception, with a reason and a link to an issue labeled `i18n`. Mark text that's never translated, such as a product name or user input, with `translate="no"`.
+- Detect the language from `?lng=`, then the reader's saved pick, then the browser's language. Save a language only from the app's language picker; keep the detector's `caches: []`. Keep `<html lang>` and `dir` in step with the language the app shows.
+- Give every new page a Playwright check in both pseudo-locales, `en-XA` and `en-Arab`. Look at new UI with `?lng=en-XA` and `?lng=en-Arab` for clipped text and layouts that don't mirror.
+
+<!-- End internationalization instruction snippet -->
+
+In this repository the shared i18next setup is `src/lib/i18n/`, and the app's catalogs are in `src/i18n/locales`. The copied files are `src/lib/i18n/pseudo-locale.ts` and `tools/i18n/`. New views and dialogs go in `e2e/pseudo-locale.e2e.ts` and `e2e/a11y.e2e.mjs`.
+
+## Testing and validation
+
+Tests use Vitest and React Testing Library, colocated as `*.spec.ts(x)`, with
+`describe`/`test` and `toStrictEqual()` for objects. Add focused tests for behavior you
+change and run them once with `npm test`. CI owns lint, format, typecheck, build and the
+browser checks. Do not use watch mode in automation.
+
+After any `npm install` or dependency change, run `npm run lockfile:normalize` before
+committing; CI rejects lockfiles that resolve from any registry other than npmjs.org.
