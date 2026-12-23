@@ -1,4 +1,3 @@
-import { SOURCE_LANGUAGE } from '@pixel-art-builder/i18n';
 import enErrors from './locales/enErrors';
 
 /** The shape of the English `errors` catalog. */
@@ -11,11 +10,6 @@ export type ErrorKey = PluralBase<keyof ErrorCatalog & string>;
 
 /** The values an error message fills in. A number named `count` also picks the plural form. */
 export type ErrorValues = Readonly<Record<string, string | number>>;
-
-// The English message is built from the source-language catalog, so it picks plural forms and
-// formats numbers in that language, whatever language the editor shows.
-const pluralRules = new Intl.PluralRules(SOURCE_LANGUAGE);
-const numberFormat = new Intl.NumberFormat(SOURCE_LANGUAGE);
 
 /**
  * Returns whether a string, such as a key received from the canvas server, names a message in
@@ -31,10 +25,22 @@ export function isErrorKey(key: string, values: ErrorValues = {}): key is ErrorK
 }
 
 /**
+ * Returns the English plural form of a count, as `Intl.PluralRules` picks it for English whole
+ * numbers: `one` for 1 and -1, and `other` for every other number.
+ *
+ * @param count - The number the message counts.
+ * @returns The plural suffix of the English message to use.
+ */
+function englishPlural(count: number): 'one' | 'other' {
+  return Math.abs(count) === 1 ? 'one' : 'other';
+}
+
+/**
  * Returns the English text of an error message with its values filled in.
  *
  * This reads the same catalog the editor translates from, so the English `message` of a
- * {@link PixelArtError} never drifts from what the editor shows.
+ * {@link PixelArtError} says what the editor shows in English. It's for logs, the canvas server
+ * and tests rather than for the reader, so numbers are written plainly, such as `4194304`.
  *
  * @param key - The error message's id.
  * @param values - The values for the message's `{{name}}` and `{{name, number}}` placeholders.
@@ -44,17 +50,9 @@ export function englishMessage(key: ErrorKey, values: ErrorValues = {}): string 
   const messages: Readonly<Record<string, string>> = enErrors;
   const { count } = values;
   const template =
-    (typeof count === 'number' ? messages[`${key}_${pluralRules.select(count)}`] : undefined) ??
+    (typeof count === 'number' ? messages[`${key}_${englishPlural(count)}`] : undefined) ??
     messages[key];
-  return template.replace(
-    /\{\{(\w+)(?:, (\w+))?\}\}/g,
-    (_, name: string, format: string | undefined) => {
-      const value = values[name];
-      return format === 'number' && typeof value === 'number'
-        ? numberFormat.format(value)
-        : String(value);
-    },
-  );
+  return template.replace(/\{\{(\w+)(?:, \w+)?\}\}/g, (_, name: string) => String(values[name]));
 }
 
 /**
