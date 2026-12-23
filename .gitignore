@@ -1,11 +1,13 @@
 # dependencies
-/node_modules
+node_modules/
 
-# testing and builds
-/coverage
-/build
-/test-results
-/playwright-report
+# builds, tests and caches
+dist/
+coverage/
+playwright-report/
+test-results/
+a11y-report.json
+.nx/
 *.tsbuildinfo
 
 # misc
@@ -19,3 +21,6 @@ npm-debug.log*
 
 # Copilot app write-lock artifact in extension folders
 .github/extensions/*/.source-write.lock
+
+# Local accessibility badge output
+badge/

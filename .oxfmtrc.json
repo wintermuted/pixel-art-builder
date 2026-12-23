@@ -6,12 +6,17 @@
   "sortPackageJson": false,
   "ignorePatterns": [
     "**/node_modules/**",
-    "**/build/**",
+    "**/dist/**",
     "**/coverage/**",
+    ".nx/**",
     "package-lock.json",
     "scripts/lockfile-registry.mjs",
+    "scripts/a11y-badge.mjs",
+    ".oxlintrc.i18n.json",
+    ".stylelintrc.i18n.json",
     "tools/jsdoc-scope-plugin.mjs",
-    "src/lib/i18n/pseudo-locale.ts",
+    "tools/i18n-plugin.mjs",
+    "packages/i18n/src/pseudo-locale.ts",
     "tools/i18n/**"
   ]
 }
