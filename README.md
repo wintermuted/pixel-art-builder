@@ -293,6 +293,10 @@ interpolation come from `src/lib/canvas.ts`. It and the shared i18next setup in
 `i18n` package, taken when this app moved to its own repository; they are
 maintained here independently.
 
+## Internationalization
+
+See [docs/internationalization.md](docs/internationalization.md).
+
 ## Testing
 
 ```bash

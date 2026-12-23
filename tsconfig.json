@@ -18,5 +18,7 @@
     "forceConsistentCasingInFileNames": true,
     "types": ["vite/client", "vitest/globals", "@testing-library/jest-dom/vitest", "node"]
   },
-  "include": ["src", "canvas-server", "vite.config.ts"]
+  "include": ["src", "canvas-server", "vite.config.ts"],
+  // The copied i18n tests use keys outside this app's typed catalogs; Vitest still runs them.
+  "exclude": ["src/lib/**/*.spec.ts"]
 }
