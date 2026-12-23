@@ -13,7 +13,9 @@ editor and credits headers. The catalogs are split by area (`enSheet`,
 - Errors the reader sees are thrown as `PixelArtError(key, values)`. The UI
   translates them with `errorText(t, cause)`; the English `message` comes from
   the `enErrors` catalog, so the domain code, the canvas server and the tests keep
-  English text and do not need i18next.
+  English text and do not need i18next. That `message` is for logs and the canvas
+  server, not the reader, so it writes numbers in a locale-independent way, such as
+  `4194304 pixels`, while the editor shows them formatted for the reader.
 - Notices, errors and status lines that stay on screen are kept as a `Message`
   from `apps/pixel-art-builder/src/i18n/message.ts` and translated with `messageText(t, message)` when
   they render, so they follow a language switch. A `PixelArtError` behind an error
