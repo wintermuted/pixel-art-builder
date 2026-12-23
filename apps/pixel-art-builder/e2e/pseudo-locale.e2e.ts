@@ -8,11 +8,6 @@ import en from '../src/i18n/locales/en';
 
 const LOCALES: PseudoLocale[] = ['en-XA', 'en-Arab'];
 
-/** Escapes text for use inside a regular expression. */
-function escaped(text: string): string {
-  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-}
-
 /**
  * Returns an English message as the pseudo-locale shows it, so a view can be opened by the
  * name it has on screen. Only messages without interpolation can be matched exactly.
@@ -21,32 +16,15 @@ function shown(locale: PseudoLocale, pick: (catalog: typeof en) => string): stri
   return pick(pseudoLocalizeCatalog(en, locale));
 }
 
-/**
- * Matches the value a message has in place of `{{variable}}`, such as the artwork name in
- * `Open example {{name}}`, and nothing else in it.
- */
-function valueIn(
-  locale: PseudoLocale,
-  pick: (catalog: typeof en) => string,
-  variable: string,
-): RegExp {
-  const [before, after] = shown(locale, pick).split(`{{${variable}}}`);
-  return new RegExp(`(?<=${escaped(before)}).+?(?=${escaped(after)})`);
-}
-
 /** The text that may stay English on every view. */
-function allowedText(locale: PseudoLocale): RegExp[] {
-  return [
-    // Example artwork names are titles, which stay as written in every language. Accessible
-    // names that put a title inside a translated sentence show it as written.
-    valueIn(locale, (catalog) => catalog.gallery.open, 'name'),
-    // Color codes follow the swatch names in their tooltips.
-    /#[0-9a-f]{6}\b/i,
-    // Shortcut key names stay as typed in every language (`isKeyboardKey` in i18n/config.ts).
-    // The en-Arab text wraps them in bidirectional control characters (U+202A to U+202E).
-    /\([\u202A-\u202E]*(?:Ctrl\+)?(?:Shift\+)?[A-Z][\u202A-\u202E]*\)/,
-  ];
-}
+const ALLOWED_TEXT: RegExp[] = [
+  // Color codes follow the swatch names in their tooltips.
+  /#[0-9a-f]{6}\b/i,
+  // Shortcut key names stay as typed in every language (`isKeyboardKey` in i18n/config.ts).
+  // The en-Arab text wraps them in bidirectional control characters (U+202A to U+202E), and
+  // both pseudo-locales isolate them as interpolated values (U+2066 to U+2069).
+  /\([\u202A-\u202E\u2066-\u2069]*(?:Ctrl\+)?(?:Shift\+)?[A-Z][\u202A-\u202E\u2066-\u2069]*\)/,
+];
 
 // The dialogs come from `@wintermuted/ui-react`, whose close button has fixed English text
 // until the release with `Dialog closeLabel` (wintermuted/wintermuted-ui#169). Tracked in
@@ -160,7 +138,7 @@ for (const { name, open, allow = [] } of VIEWS) {
     test(`${name} works in ${locale}`, async ({ page }) => {
       await expectPseudoLocalized(page, './', {
         locale,
-        allow: [...allowedText(locale), ...allow],
+        allow: [...ALLOWED_TEXT, ...allow],
         ready: async (readyPage) => {
           await readyPage.getByRole('heading', { level: 1 }).waitFor();
           await readyPage.waitForLoadState('networkidle');
