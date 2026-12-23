@@ -5,6 +5,10 @@ updates:
     schedule:
       interval: weekly
     groups:
+      # @playwright/test pins an exact playwright version, and CI's Playwright image must match
+      # it, so these always move together. Bump the image in ci.yml in the same PR.
+      playwright:
+        patterns: ['playwright', 'playwright-core', '@playwright/*']
       tooling:
         patterns:
           [
