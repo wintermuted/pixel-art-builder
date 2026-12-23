@@ -38,5 +38,9 @@ export default defineConfig({
     url: `http://127.0.0.1:${PORT}${base}`,
     reuseExistingServer: !process.env.CI,
     timeout: 240_000,
+    // Playwright kills the server with SIGKILL by default, which leaves Vite's command lock
+    // behind, so the next Playwright run in the same job finds a stale "preview process". On
+    // SIGINT, Vite removes its lock before exiting.
+    gracefulShutdown: { signal: 'SIGINT', timeout: 5_000 },
   },
 });
