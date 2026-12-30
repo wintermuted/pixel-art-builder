@@ -366,6 +366,18 @@ body {
   font-size: var(--wm-text-sm);
 }
 
+/* Only the old address's last release shows it, above the editor and the credits page. */
+.pixel-moved-notice {
+  display: grid;
+  gap: var(--wm-space-2);
+  margin: var(--wm-space-2) var(--wm-space-4) 0;
+  overflow-wrap: anywhere;
+}
+
+.pixel-moved-notice p {
+  margin: 0;
+}
+
 @media (max-width: 960px) {
   .pixel-layout {
     grid-template-columns: 1fr;

@@ -22,16 +22,16 @@ npm run dev        # http://localhost:3100
 
 ## Commands
 
-| Command                                            | What it does                                                         |
-| -------------------------------------------------- | -------------------------------------------------------------------- |
-| `npm run dev`                                      | Start the editor.                                                    |
-| `npm run lint`                                     | Oxlint (with the JSDoc, accessibility and i18n rules) and Stylelint. |
-| `npm run format:check` / `npm run format`          | Check or apply Oxfmt formatting.                                     |
-| `npm run typecheck`                                | Type-check every project.                                            |
-| `npm test`                                         | Run every project's Vitest tests and the deploy workflow's checks.   |
-| `npm run build`                                    | Build the app into `dist/pixel-art-builder/`.                        |
-| `npm run e2e`                                      | Run the axe page scans and pseudo-locale checks with Playwright.     |
-| `npx nx run @pixel-art-builder/app:test -- <file>` | Run one test file.                                                   |
+| Command                                            | What it does                                                                                      |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `npm run dev`                                      | Start the editor.                                                                                 |
+| `npm run lint`                                     | Oxlint (with the JSDoc, accessibility and i18n rules) and Stylelint.                              |
+| `npm run format:check` / `npm run format`          | Check or apply Oxfmt formatting.                                                                  |
+| `npm run typecheck`                                | Type-check every project.                                                                         |
+| `npm test`                                         | Run every project's Vitest tests and the deploy workflow's checks.                                |
+| `npm run build`                                    | Build the app into `dist/pixel-art-builder/`.                                                     |
+| `npm run e2e`                                      | Run the axe page scans, pseudo-locale checks and the old address's notice checks with Playwright. |
+| `npx nx run @pixel-art-builder/app:test -- <file>` | Run one test file.                                                                                |
 
 Run `npx playwright install chromium` once before `npm run e2e`.
 
@@ -70,8 +70,8 @@ and its [hosting runbook](https://github.com/wintermuted/corpo/blob/main/hosting
 - `cloudflare-health` then checks that the home page and the badge load and that a missing page
   returns the 404 page. It has no token.
 - `pages` deploys to the old address, `https://wintermuted.github.io/pixel-art-builder/`, only from
-  a manual run on `main`. That address keeps its last deploy until it becomes a notice that the app
-  has moved.
+  a manual run on `main`, which builds the old address's last release, with the
+  [notice](#the-old-addresss-notice) that the app has moved.
 
 Never connect the Worker to Git in Cloudflare (Workers Builds), because it would deploy its own
 build over CI's.
@@ -93,6 +93,35 @@ To try the Cloudflare setup without a Cloudflare account, build, copy `dist/pixe
 to `site/`, and run `npx wrangler dev`, which serves `site/` at <http://localhost:8787/> with
 the headers and the 404 page. `npx wrangler deploy --dry-run` checks the configuration without
 deploying.
+
+### The old address's notice
+
+The old address keeps serving the editor for 90 days after the move, so people can take their
+artwork with them (step 4 of corpo's
+[hosting runbook](https://github.com/wintermuted/corpo/blob/main/hosting/README.md#4-turn-the-old-address-into-a-notice)).
+Its last release shows a notice above the editor and the asset credits page: Pixel Art Builder
+has moved to `pixel-art-builder.jnyeholt.io`, which it links to; artwork stays in this browser, at
+this address, so back it up here and restore it there; and the address stops serving the app on
+a given day. A button in the notice downloads the same backup as the Library tab's **Back up all
+data**. There's no redirect, meta refresh or timer. The page's canonical URL and `og:url` name the
+new address, so search engines and link previews prefer it. The Copilot canvas panel never shows
+the notice.
+
+Builds show the notice when they set `MOVED_TO`, the new address, and `MOVED_STOP_DATE`, that day
+as `YYYY-MM-DD`
+([`apps/pixel-art-builder/src/build/site.ts`](apps/pixel-art-builder/src/build/site.ts)). Setting
+only one of them, an address that isn't `https` or has a query or fragment, or a date that doesn't
+exist fails the build, and Nx keys the cached build on both. Other builds leave the notice out.
+
+Only a manual run on `main` builds the notice, with `MOVED_STOP_DATE` 90 days after the run, and
+the `quality` job fails the run unless the build has both settings, the canonical URL and the
+`og:url`. The `pages` job then deploys it to the old address, and the `browser` job's checks build
+with the notice too, so the badge there describes it. On every run, `playwright.moved.config.ts`
+builds the notice release under `/pixel-art-builder/` and checks it. To publish the notice:
+
+```bash
+gh workflow run ci.yml --repo wintermuted/pixel-art-builder --ref main
+```
 
 ## Layout
 

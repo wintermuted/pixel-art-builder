@@ -5,6 +5,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { pseudoLocalizeCatalog, type PseudoLocale } from '@pixel-art-builder/i18n';
 import { expectPseudoLocalized } from '../../../tools/i18n/pseudo-locale-page';
 import en from '../src/i18n/locales/en';
+import { ALLOWED_TEXT } from './allowedText';
 import { OTHER_APP_BACKUP, RESTORE_BACKUP, chooseBackup } from './backupFiles';
 
 const LOCALES: PseudoLocale[] = ['en-XA', 'en-Arab'];
@@ -16,16 +17,6 @@ const LOCALES: PseudoLocale[] = ['en-XA', 'en-Arab'];
 function shown(locale: PseudoLocale, pick: (catalog: typeof en) => string): string {
   return pick(pseudoLocalizeCatalog(en, locale));
 }
-
-/** The text that may stay English on every view. */
-const ALLOWED_TEXT: RegExp[] = [
-  // Color codes follow the swatch names in their tooltips.
-  /#[0-9a-f]{6}\b/i,
-  // Shortcut key names stay as typed in every language (`isKeyboardKey` in i18n/config.ts).
-  // The en-Arab text wraps them in bidirectional control characters (U+202A to U+202E), and
-  // both pseudo-locales isolate them as interpolated values (U+2066 to U+2069).
-  /\([\u202A-\u202E\u2066-\u2069]*(?:Ctrl\+)?(?:Shift\+)?[A-Z][\u202A-\u202E\u2066-\u2069]*\)/,
-];
 
 // The dialogs come from `@wintermuted/ui-react`, whose close button has fixed English text
 // until the release with `Dialog closeLabel` (wintermuted/wintermuted-ui#169). Tracked in

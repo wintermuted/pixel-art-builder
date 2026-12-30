@@ -11,7 +11,14 @@
   "targetDefaults": {
     "build": {
       "cache": true,
-      "inputs": ["default", "^default", { "env": "BASE_PATH" }, { "env": "SITE_URL" }]
+      "inputs": [
+        "default",
+        "^default",
+        { "env": "BASE_PATH" },
+        { "env": "SITE_URL" },
+        { "env": "MOVED_TO" },
+        { "env": "MOVED_STOP_DATE" }
+      ]
     },
     "test": { "cache": true, "inputs": ["default", "^default"] },
     "typecheck": { "cache": true, "inputs": ["default", "^default"] }

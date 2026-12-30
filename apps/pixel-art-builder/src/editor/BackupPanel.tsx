@@ -9,14 +9,11 @@ import {
   CheckedBackup,
   MAX_BACKUP_BYTES,
   ReplacedItems,
-  backupFileName,
-  createBackup,
+  downloadBackup,
   parseBackup,
   replacedItems,
   restoreBackup,
-  serializeBackup,
 } from '../storage/backup';
-import { downloadBlob } from '../storage/files';
 
 /** Props for {@link BackupPanel}. */
 interface Props {
@@ -127,11 +124,7 @@ export default function BackupPanel({ storage, onRestored }: Props): React.JSX.E
   }
 
   function handleBackUp(): void {
-    const now = new Date();
-    const { backup, skipped } = createBackup(storage, now);
-    const file = backupFileName(now);
-    downloadBlob(new Blob([serializeBackup(backup)], { type: 'application/json' }), file);
-    announce({ kind: 'downloaded', file, skipped });
+    announce({ kind: 'downloaded', ...downloadBackup(storage) });
   }
 
   async function handleFile(event: React.ChangeEvent<HTMLInputElement>): Promise<void> {

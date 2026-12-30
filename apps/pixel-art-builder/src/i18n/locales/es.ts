@@ -256,6 +256,11 @@ const es: Translation<typeof en> = {
     by: 'Por {{author}}',
     license: 'CC0 1.0 (dominio público)',
   },
+  moved: {
+    heading: 'El Creador de pixel art se ha mudado a <site>{{address}}</site>.',
+    body: 'Tus obras se quedan en este navegador, en esta dirección. Para conservarlas, haz una copia de seguridad aquí y restáurala en la nueva dirección. Esta dirección dejará de ofrecer la aplicación el <date>{{date}}</date>.',
+    backUp: 'Copiar tus obras',
+  },
   notFound: {
     title: 'Página no encontrada · Creador de pixel art',
     heading: 'Página no encontrada',
