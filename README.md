@@ -47,10 +47,9 @@ sitemap, should come from `SITE_URL` too, through
 keys the cached build on both.
 
 CI builds with `SITE_URL=https://pixel-art-builder.jnyeholt.io/`, the address the site deploys to,
-on pull requests too, so it checks the build production gets. A manual run on `main` builds for the
-old GitHub Pages address instead, which `actions/configure-pages` reads from the repository's Pages
-settings. The browser checks build without `SITE_URL`: the page scans serve the app at a domain's
-root, and the pseudo-locale checks under `/under/a/path/`.
+on pull requests too, so it checks the build production gets. The browser checks build without
+`SITE_URL`: the page scans serve the app at a domain's root, and the pseudo-locale checks under
+`/under/a/path/`.
 
 ### Cloudflare Workers
 
@@ -70,9 +69,9 @@ and its [hosting runbook](https://github.com/wintermuted/corpo/blob/main/hosting
   the latest run on `main`.
 - `cloudflare-health` then checks that the home page and the badge load and that a missing page
   returns the 404 page. It has no token.
-- `pages` deploys to the old address, `https://wintermuted.github.io/pixel-art-builder/`, only from
-  a manual run on `main`, which builds the old address's last release, with the
-  [notice](#the-old-addresss-notice) that the app has moved.
+
+Nothing publishes to the old address, `https://wintermuted.github.io/pixel-art-builder/`, which
+keeps its last release, with the [notice](#the-old-addresss-notice) that the app has moved.
 
 Never connect the Worker to Git in Cloudflare (Workers Builds), because it would deploy its own
 build over CI's.
@@ -84,7 +83,7 @@ The Worker serves static files only, with no Worker code:
   address.
 - [`apps/pixel-art-builder/public/_headers`](apps/pixel-art-builder/public/_headers) sets the
   security headers on every response. The build copies it to the site's root, where Cloudflare
-  reads it and GitHub Pages serves it as a plain file.
+  reads it.
 - The build writes a `404.html` from the English catalog, which Cloudflare serves with status
   404 for any address that has no file. The server shows it at the missing page's own address,
   so its link starts at the path in `SITE_URL`, or at `/` without it. Builds other than
@@ -114,15 +113,13 @@ as `YYYY-MM-DD`
 only one of them, an address that isn't `https` or has a query or fragment, or a date that doesn't
 exist fails the build, and Nx keys the cached build on both. Other builds leave the notice out.
 
-Only a manual run on `main` builds the notice, with `MOVED_STOP_DATE` 90 days after the run, and
-the `quality` job fails the run unless the build has both settings, the canonical URL and the
-`og:url`. The `pages` job then deploys it to the old address, and the `browser` job's checks build
-with the notice too, so the badge there describes it. On every run, `playwright.moved.config.ts`
-builds the notice release under `/pixel-art-builder/` and checks it. To publish the notice:
-
-```bash
-gh workflow run ci.yml --repo wintermuted/pixel-art-builder --ref main
-```
+The old address's last release was built from `main` with both settings, the new address and a
+stop date 90 days after the run, and published to GitHub Pages by a manual run. Nothing publishes
+there now, and the Worker's build never has the notice. On every run,
+`playwright.moved.config.ts` builds the notice release under `/pixel-art-builder/` and checks it,
+so the release can be rebuilt if the old address needs it before its stop date: restore the
+`pages` job and the moved-notice steps in `.github/workflows/ci.yml` from the commit that release
+was built from, then run CI on `main` by hand.
 
 ## Layout
 
