@@ -4,9 +4,12 @@
 - Date: 2026-12-30
 - Supersedes: [0003](0003-publish-to-github-pages-from-ci.md)
 - Superseded by: None
-- Status note: The notice release at the old address and its retirement after 90 days, under
-  "The old address serves the app with a notice for 90 days", are still to come in
-  [#19](https://github.com/wintermuted/pixel-art-builder/issues/19).
+- Status note: The notice release was published to the old address on December 30, 2026, in
+  [run 52804602668](https://github.com/wintermuted/pixel-art-builder/actions/runs/52804602668)
+  (Pages deployment 8965395748). The old address stops serving the app on March 30, 2027, and the
+  Pages deploy has since been deleted, so nothing else publishes there. Retiring the old address
+  after the 90 days, under "The old address serves the app with a notice for 90 days", is still
+  to come in [#19](https://github.com/wintermuted/pixel-art-builder/issues/19).
 
 ## Context
 

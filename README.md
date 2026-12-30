@@ -113,13 +113,15 @@ as `YYYY-MM-DD`
 only one of them, an address that isn't `https` or has a query or fragment, or a date that doesn't
 exist fails the build, and Nx keys the cached build on both. Other builds leave the notice out.
 
-The old address's last release was built from `main` with both settings, the new address and a
-stop date 90 days after the run, and published to GitHub Pages by a manual run. Nothing publishes
-there now, and the Worker's build never has the notice. On every run,
-`playwright.moved.config.ts` builds the notice release under `/pixel-art-builder/` and checks it,
-so the release can be rebuilt if the old address needs it before its stop date: restore the
-`pages` job and the moved-notice steps in `.github/workflows/ci.yml` from the commit that release
-was built from, then run CI on `main` by hand.
+The old address's last release was built from `main` at 15fb2e0 with both settings, the new
+address and a stop date of March 30, 2027, 90 days after the run. Manual
+[run 52804602668](https://github.com/wintermuted/pixel-art-builder/actions/runs/52804602668)
+published it to GitHub Pages on December 30, 2026. Nothing publishes there now, and the Worker's
+build never has the notice. On every run, `playwright.moved.config.ts` builds the notice release
+under `/pixel-art-builder/` and checks it, so the release can be rebuilt if the old address needs
+it before its stop date: restore the `pages` job and the moved-notice steps in
+`.github/workflows/ci.yml` from 15fb2e0, as
+[#33](https://github.com/wintermuted/pixel-art-builder/pull/33) did, then run CI on `main` by hand.
 
 ## Layout
 
