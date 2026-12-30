@@ -1,6 +1,8 @@
 import { strict as assert } from 'node:assert';
-import { readdirSync, readFileSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join, resolve } from 'node:path';
 import { test } from 'node:test';
 
 // The Cloudflare token can replace any Worker in the account, so corpo's hosting runbook keeps it
@@ -37,6 +39,53 @@ const address = `https://${/"pattern": "([^"]+)", "custom_domain": true/.exec(wr
 /** The folder the Worker serves, from `assets.directory` in wrangler.jsonc, such as `site`. */
 const assets = /"directory": "\.\/([^"]+)"/.exec(wrangler)[1];
 
+/** The condition for a manual run on main, the only run that builds for the old address. */
+const manual = "github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'";
+
+/** Returns the names and conditions of a job's steps, in order. */
+const steps = (text) =>
+  text
+    .split('\n      - ')
+    .slice(1)
+    .map((step) => ({
+      name: /^name: (.+)$/m.exec(step)?.[1] ?? /^run: (.+)$/m.exec(step)?.[1],
+      condition: /^ {8}if: (.+)$/m.exec(step)?.[1],
+      // Each line of a `run: |` block, without its indent, ending in a newline as bash reads it.
+      script: /^ {8}run: \|\n((?: {10}.*(?:\n|$))+)/m
+        .exec(step)?.[1]
+        .replace(/^ {10}/gm, '')
+        .replace(/\n?$/, '\n'),
+    }));
+
+/** Returns the step of a job with a name. */
+const step = (text, name) => {
+  const found = steps(text).find((candidate) => candidate.name === name);
+  assert.ok(found, `the job has a "${name}" step`);
+  return found;
+};
+
+/** Whether bash is here to run the steps' scripts, as it is on CI's runners. */
+const hasBash = spawnSync('bash', ['-c', 'true']).status === 0;
+
+/**
+ * Writes `files` into a new folder, then runs `script` there under `bash -e`, as Actions does,
+ * and returns its exit status, its output and the folder.
+ */
+function runScript(t, script, files = {}, env = {}) {
+  const folder = mkdtempSync(join(tmpdir(), 'pixel-art-builder-ci-'));
+  t.after(() => rmSync(folder, { recursive: true, force: true }));
+  for (const [file, text] of Object.entries(files)) {
+    mkdirSync(dirname(join(folder, file)), { recursive: true });
+    writeFileSync(join(folder, file), text);
+  }
+  const result = spawnSync('bash', ['--noprofile', '--norc', '-eo', 'pipefail', '-c', script], {
+    cwd: folder,
+    encoding: 'utf8',
+    env: { ...process.env, ...env },
+  });
+  return { status: result.status, output: result.stdout + result.stderr, folder };
+}
+
 test('only the cloudflare job reads the Cloudflare token or its environment', () => {
   const cloudflare = job('cloudflare');
   for (const { name, text } of workflows) {
@@ -72,7 +121,9 @@ test('the cloudflare job deploys only pushes to main, and runs only Wrangler', (
 
 test('the build, the deploy and its health check use the address in wrangler.jsonc', () => {
   assert.equal(address, 'https://pixel-art-builder.jnyeholt.io/');
-  assert.ok(job('quality').includes(`SITE_URL: ${address}\n`));
+  assert.ok(
+    job('quality').includes(`SITE_URL: \${{ steps.pages.outputs.base_url || '${address}' }}\n`),
+  );
   assert.ok(job('cloudflare').includes(`\n      url: ${address}\n`));
   const health = job('cloudflare-health');
   assert.ok(health.includes(`url="${address}$1"`));
@@ -86,16 +137,13 @@ test('the deploy downloads the site artifact into the folder the Worker serves',
   assert.match(job('cloudflare'), new RegExp(`\n {10}name: site\n {10}path: ${assets} `));
 });
 
-// The old address, https://wintermuted.github.io/pixel-art-builder/, keeps the moved notice's
-// release until it's retired (corpo's hosting runbook, step 4), so nothing may publish over it.
-test('nothing publishes to GitHub Pages or turns the moved notice on', () => {
+test('GitHub Pages deploys only from a manual run on main', () => {
+  assert.ok(job('pages').includes(`&& ${manual} }}\n`));
+  assert.ok(job('quality').includes(`if: ${manual}\n        uses: actions/configure-pages@`));
+  assert.ok(job('site').includes(`if: ${manual}\n        uses: actions/upload-pages-artifact@`));
   for (const { name, text } of workflows) {
-    assert.doesNotMatch(
-      text,
-      /actions\/(configure|deploy|upload)-pages|upload-pages-artifact|pages: (read|write)|contents: write|github-pages|gh-pages/,
-      name,
-    );
-    assert.doesNotMatch(text, /MOVED_(TO|STOP_DATE)/, name);
+    const outside = name === 'ci.yml' ? text.replace(job('pages'), '') : text;
+    assert.doesNotMatch(outside, /actions\/deploy-pages|pages: write/, name);
   }
 });
 
@@ -111,3 +159,100 @@ test('CI needs every other job, so the required check covers the deploys', () =>
       .toSorted(),
   );
 });
+
+// Only a manual run on main builds the old GitHub Pages address's last release, which tells people
+// the app has moved (corpo's hosting runbook, step 4), and a release without the notice must never
+// reach it. Pushes deploy to Cloudflare, so the new address never shows the notice.
+/** The settings a manual run gives the check, with a fixed stop date. */
+const moved = { MOVED_TO: address, MOVED_STOP_DATE: '2027-03-30' };
+
+/** Returns the files of a build with the notice, whose script quotes its strings with `quote`. */
+function release(quote) {
+  const value = (text) => `${quote}${text}${quote}`;
+  return {
+    'dist/pixel-art-builder/index.html': `<head><meta property="og:url" content="${address}"><link rel="canonical" href="${address}"></head>`,
+    'dist/pixel-art-builder/assets/index-abc.js': `var a={to:${value(address)},stopDate:${value('2027-03-30')}};`,
+  };
+}
+
+test('only a manual run on main turns the moved notice on, and checks the build has it', () => {
+  const quality = steps(job('quality'));
+  const names = quality.map(({ name }) => name);
+  const order = [
+    'Turn on the moved notice',
+    'npm run build',
+    'Check the build has the moved notice',
+  ];
+  const positions = order.map((name) => names.indexOf(name));
+  assert.deepEqual(
+    positions,
+    positions.filter((position) => position >= 0).toSorted((a, b) => a - b),
+  );
+  assert.equal(step(job('quality'), 'Turn on the moved notice').condition, manual);
+  assert.equal(step(job('quality'), 'Check the build has the moved notice').condition, manual);
+  const browser = steps(job('browser')).map(({ name }) => name);
+  assert.equal(step(job('browser'), 'Turn on the moved notice').condition, manual);
+  assert.ok(browser.indexOf('Turn on the moved notice') < browser.indexOf('Page scans'));
+  for (const id of jobIds().filter((id) => !['quality', 'browser'].includes(id)))
+    assert.doesNotMatch(job(id), /MOVED_/, id);
+  assert.equal(
+    step(job('quality'), 'Turn on the moved notice').script,
+    step(job('browser'), 'Turn on the moved notice').script,
+  );
+});
+
+test('the notice says the old address stops 90 days after the run', { skip: !hasBash }, (t) => {
+  const { script } = step(job('quality'), 'Turn on the moved notice');
+  const { status, output, folder } = runScript(t, script, {}, { GITHUB_ENV: 'github-env' });
+  assert.equal(status, 0, output);
+  const day = new Date(Date.now() + 90 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+  assert.equal(
+    readFileSync(join(folder, 'github-env'), 'utf8'),
+    `MOVED_TO=${address}\nMOVED_STOP_DATE=${day}\n`,
+  );
+});
+
+test('the check passes a build that has the notice, in any quotes', { skip: !hasBash }, (t) => {
+  const { script } = step(job('quality'), 'Check the build has the moved notice');
+  for (const quote of ['"', "'", '`']) {
+    const { status, output } = runScript(t, script, release(quote), moved);
+    assert.equal(status, 0, output);
+    assert.ok(
+      output.includes(
+        `The notice links to ${address} and says the old address stops on 2027-03-30.`,
+      ),
+      output,
+    );
+  }
+});
+
+test(
+  'the check fails a build without the notice, or without the new address as its canonical URL',
+  { skip: !hasBash },
+  (t) => {
+    const { script } = step(job('quality'), 'Check the build has the moved notice');
+    const bundle = 'dist/pixel-art-builder/assets/index-abc.js';
+    const page = 'dist/pixel-art-builder/index.html';
+    const cases = [
+      [{ [bundle]: 'var a="Pixel Art Builder";' }, `don't have the moved notice's "${address}"`],
+      [{ [bundle]: `var b={to:"${address}"};` }, `don't have the moved notice's "2027-03-30"`],
+      [
+        { [bundle]: `var b={to:"${address}x",stopDate:"2027-03-30"};` },
+        `don't have the moved notice's "${address}"`,
+      ],
+      [
+        { [page]: `<meta property="og:url" content="${address}">` },
+        `index.html doesn't have <link rel="canonical" href="${address}">`,
+      ],
+      [
+        { [page]: `<link rel="canonical" href="${address}">` },
+        `index.html doesn't have <meta property="og:url" content="${address}">`,
+      ],
+    ];
+    for (const [change, error] of cases) {
+      const { status, output } = runScript(t, script, { ...release('"'), ...change }, moved);
+      assert.equal(status, 1, output);
+      assert.ok(output.includes(`::error::`) && output.includes(error), output);
+    }
+  },
+);
