@@ -14,7 +14,13 @@
   `wrangler.jsonc` and `apps/pixel-art-builder/public/_headers` set up a Cloudflare Worker that
   serves the same static files with no Worker code, as corpo's
   [ADR 0008](https://github.com/wintermuted/corpo/blob/main/docs/adr/0008-host-each-app-on-cloudflare-workers-with-one-shared-deploy-token.md)
-  decides. CI still deploys to GitHub Pages.
+  decides. Since [#19](https://github.com/wintermuted/pixel-art-builder/issues/19)'s deploy change,
+  CI builds for that Worker's address, `https://pixel-art-builder.jnyeholt.io/`, and each push to
+  `main` deploys the `site` job's artifact there, in the `cloudflare` job, which runs only Wrangler.
+  The old Pages address keeps its last deploy. Only a manual run on `main` deploys there, in the
+  `pages` job, building for the address in the Pages settings. A later pull request for
+  [#19](https://github.com/wintermuted/pixel-art-builder/issues/19) supersedes this ADR with one
+  that adopts corpo's ADR 0008.
 
 ## Context
 
