@@ -2,6 +2,7 @@
   "name": "pixel-art-builder",
   "version": "0.1.0",
   "private": true,
+  "homepage": "https://pixel-art-builder.jnyeholt.io/",
   "type": "module",
   "workspaces": [
     "apps/*",

@@ -1,9 +1,9 @@
 # 0003: Publish to GitHub Pages from CI
 
-- Status: Accepted
-- Date: 2026-12-22
+- Status: Superseded
+- Date: 2026-12-30
 - Supersedes: None
-- Superseded by: None
+- Superseded by: [0004](0004-publish-to-cloudflare-workers-from-ci.md)
 - Status note: Since [#17](https://github.com/wintermuted/pixel-art-builder/issues/17), CI no
   longer sets `BASE_PATH=/pixel-art-builder/`. The `quality` job reads the site's address from the
   repository's Pages settings with `actions/configure-pages` and builds with it as `SITE_URL`,
@@ -18,9 +18,9 @@
   CI builds for that Worker's address, `https://pixel-art-builder.jnyeholt.io/`, and each push to
   `main` deploys the `site` job's artifact there, in the `cloudflare` job, which runs only Wrangler.
   The old Pages address keeps its last deploy. Only a manual run on `main` deploys there, in the
-  `pages` job, building for the address in the Pages settings. A later pull request for
-  [#19](https://github.com/wintermuted/pixel-art-builder/issues/19) supersedes this ADR with one
-  that adopts corpo's ADR 0008.
+  `pages` job, building for the address in the Pages settings.
+  [0004](0004-publish-to-cloudflare-workers-from-ci.md) supersedes this ADR: it adopts corpo's
+  ADR 0008 for hosting, and keeps the badge in the site CI builds.
 
 ## Context
 

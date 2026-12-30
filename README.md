@@ -1,12 +1,12 @@
 # <img src="apps/pixel-art-builder/src/assets/brand/logo.svg" alt="" width="40" height="40" align="top"> Pixel Art Builder
 
 [![CI](https://github.com/wintermuted/pixel-art-builder/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/wintermuted/pixel-art-builder/actions/workflows/ci.yml)
-[![WCAG 2.2 AA checks](https://img.shields.io/endpoint?url=https%3A%2F%2Fwintermuted.github.io%2Fpixel-art-builder%2Fbadges%2Faccessibility.json)](docs/accessibility.md)
+[![WCAG 2.2 AA checks](https://img.shields.io/endpoint?url=https%3A%2F%2Fpixel-art-builder.jnyeholt.io%2Fbadges%2Faccessibility.json)](docs/accessibility.md)
 [![Manual accessibility check: not yet](https://img.shields.io/badge/manual_check-not_yet-6e7781)](docs/accessibility.md#manual-checks)
 
 A browser editor for small, transparent pixel art and animations, with PNG, GIF and
 spritesheet export. It also runs as a Copilot app canvas that saves artwork into the
-worktree. Try it at <https://wintermuted.github.io/pixel-art-builder/>.
+worktree. Try it at <https://pixel-art-builder.jnyeholt.io/>.
 
 It was split out of [wintermuted/game-of-life](https://github.com/wintermuted/game-of-life),
 with its history.
@@ -54,7 +54,8 @@ root, and the pseudo-locale checks under `/under/a/path/`.
 
 ### Cloudflare Workers
 
-The site is hosted on a Cloudflare Worker at `pixel-art-builder.jnyeholt.io`, following corpo's
+The site is hosted on a Cloudflare Worker at `pixel-art-builder.jnyeholt.io`, as
+[ADR 0004](docs/adr/0004-publish-to-cloudflare-workers-from-ci.md) records, following corpo's
 [ADR 0008](https://github.com/wintermuted/corpo/blob/main/docs/adr/0008-host-each-app-on-cloudflare-workers-with-one-shared-deploy-token.md)
 and its [hosting runbook](https://github.com/wintermuted/corpo/blob/main/hosting/README.md)
 ([#19](https://github.com/wintermuted/pixel-art-builder/issues/19)). These jobs in
