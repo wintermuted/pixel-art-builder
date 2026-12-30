@@ -148,6 +148,25 @@ describe('backups', () => {
     expect(() => restoreFile(storage, backupText(filledStorage()))).toThrow(PixelArtError);
     expect(storage.items).toStrictEqual(before);
   });
+
+  test('puts everything back when one replaced artwork grew into the room another freed', () => {
+    const large = { width: 32, height: 32 };
+    const small = { width: 2, height: 2 };
+    const storage = new QuotaStorage(0);
+    const library = new LocalPixelLibrary(storage);
+    library.save(createPixelDocument({ id: cat.id, name: 'Cat', ...large }), null);
+    library.save(createPixelDocument({ id: dog.id, name: 'Dog', ...small }), null);
+    const before = new Map(storage.items);
+    const source = new MemoryStorage();
+    const other = new LocalPixelLibrary(source);
+    other.save(createPixelDocument({ id: cat.id, name: 'Cat', ...small }), null);
+    other.save(createPixelDocument({ id: dog.id, name: 'Dog', ...large }), null);
+    other.save(createPixelDocument({ id: 'fox-00000001', name: 'Fox', ...large }), null);
+    storage.limit = storage.size() + 100;
+
+    expect(() => restoreFile(storage, backupText(source))).toThrow(PixelArtError);
+    expect(storage.items).toStrictEqual(before);
+  });
 });
 
 describe('refused backups', () => {

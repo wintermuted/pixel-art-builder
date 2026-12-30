@@ -326,8 +326,9 @@ export function restoreBackup(storage: Storage, backup: CheckedBackup): void {
       written.push([key, previous]);
     }
   } catch (error) {
-    // Remove new items first, which frees room to put the replaced ones back.
-    for (const [key, previous] of written) if (previous === null) storage.removeItem(key);
+    // Remove every written item first. The originals all fit before, so with that room freed
+    // they fit again, whichever of them grew or shrank.
+    for (const [key] of written) storage.removeItem(key);
     for (const [key, previous] of written) {
       if (previous === null) continue;
       try {
