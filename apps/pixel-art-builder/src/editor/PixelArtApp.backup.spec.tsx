@@ -17,7 +17,7 @@ const blank = createPixelDocument({ id: 'blank-000001', name: 'Blank' });
 const VIEW = { background: 'color', backgroundColor: '#223344', gridLines: false };
 
 /** Saves Cat, a draft of it and every setting into storage, and returns Cat's revision. */
-function fill(storage: Storage, name = 'Cat'): string {
+function fill(storage: Storage, name = 'Cat'): string | null {
   const library = new LocalPixelLibrary(storage);
   const saved = library.save({ ...cat, name }, null);
   if (!saved.ok) throw new Error(saved.error);
