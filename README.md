@@ -1,4 +1,4 @@
-# Pixel Art Builder
+# <img src="apps/pixel-art-builder/src/assets/brand/logo.svg" alt="" width="40" height="40" align="top"> Pixel Art Builder
 
 [![CI](https://github.com/wintermuted/pixel-art-builder/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/wintermuted/pixel-art-builder/actions/workflows/ci.yml)
 [![WCAG 2.2 AA checks](https://img.shields.io/endpoint?url=https%3A%2F%2Fwintermuted.github.io%2Fpixel-art-builder%2Fbadges%2Faccessibility.json)](docs/accessibility.md)
