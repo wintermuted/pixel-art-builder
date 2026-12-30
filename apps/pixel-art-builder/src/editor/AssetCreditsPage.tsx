@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, Card, CardBody } from '@wintermuted/ui-react';
+import AppLogo from './AppLogo';
 import AssetAttribution from './AssetAttribution';
 import LanguageSelect from './LanguageSelect';
 import { CRYPTKIN_CREDIT, SPRITESHEET_SAMPLES } from './spritesheetSamples';
@@ -38,11 +39,14 @@ export default function AssetCreditsPage({ onBack }: { onBack: () => void }): Re
   return (
     <div className="pixel-app">
       <header className="pixel-header">
-        <div className="wm-app-brand">
-          <h1 ref={heading} tabIndex={-1}>
-            {t('app.assetCredits')}
-          </h1>
-          <p className="wm-app-byline">{t('app.title')}</p>
+        <div className="pixel-brand">
+          <AppLogo />
+          <div className="wm-app-brand">
+            <h1 ref={heading} tabIndex={-1}>
+              {t('app.assetCredits')}
+            </h1>
+            <p className="wm-app-byline">{t('app.title')}</p>
+          </div>
         </div>
         <LanguageSelect />
         <Button size="sm" variant="ghost" onClick={onBack}>

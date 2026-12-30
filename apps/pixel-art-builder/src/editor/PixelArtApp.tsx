@@ -18,6 +18,7 @@ import { CheckedBackup } from '../storage/backup';
 import { newDocumentId } from '../storage/files';
 import { THEME_STORAGE_KEY } from '../storage/settingsKeys';
 import { ArtworkStore } from '../storage/store';
+import AppLogo from './AppLogo';
 import AssetCreditsPage from './AssetCreditsPage';
 import BackupPanel from './BackupPanel';
 import CanvasViewport from './CanvasViewport';
@@ -180,9 +181,12 @@ export default function PixelArtApp({
   const editorPage = (
     <div className="pixel-app" hidden={showCredits}>
       <header className="pixel-header">
-        <div className="wm-app-brand">
-          <h1>{t('app.title')}</h1>
-          <p className="wm-app-byline">{t('app.savingTo', { place })}</p>
+        <div className="pixel-brand">
+          <AppLogo />
+          <div className="wm-app-brand">
+            <h1>{t('app.title')}</h1>
+            <p className="wm-app-byline">{t('app.savingTo', { place })}</p>
+          </div>
         </div>
         <LanguageSelect />
         <Button
