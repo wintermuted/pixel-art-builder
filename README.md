@@ -28,7 +28,7 @@ npm run dev        # http://localhost:3100
 | `npm run lint`                                     | Oxlint (with the JSDoc, accessibility and i18n rules) and Stylelint. |
 | `npm run format:check` / `npm run format`          | Check or apply Oxfmt formatting.                                     |
 | `npm run typecheck`                                | Type-check every project.                                            |
-| `npm test`                                         | Run every project's Vitest tests.                                    |
+| `npm test`                                         | Run every project's Vitest tests and the deploy workflow's checks.   |
 | `npm run build`                                    | Build the app into `dist/pixel-art-builder/`.                        |
 | `npm run e2e`                                      | Run the axe page scans and pseudo-locale checks with Playwright.     |
 | `npx nx run @pixel-art-builder/app:test -- <file>` | Run one test file.                                                   |
@@ -46,18 +46,37 @@ sitemap, should come from `SITE_URL` too, through
 `BASE_PATH`, such as `/pixels/`, sets only the path, for a build whose address isn't known. Nx
 keys the cached build on both.
 
-CI reads the address from the repository's Pages settings with `actions/configure-pages` and
-builds with it as `SITE_URL`, so a custom domain or a new address needs no code change. The
-browser checks build without it: the page scans serve the app at a domain's root, and the
-pseudo-locale checks under `/under/a/path/`.
+CI builds with `SITE_URL=https://pixel-art-builder.jnyeholt.io/`, the address the site deploys to,
+on pull requests too, so it checks the build production gets. A manual run on `main` builds for the
+old GitHub Pages address instead, which `actions/configure-pages` reads from the repository's Pages
+settings. The browser checks build without `SITE_URL`: the page scans serve the app at a domain's
+root, and the pseudo-locale checks under `/under/a/path/`.
 
 ### Cloudflare Workers
 
-The site is moving to a Cloudflare Worker at `pixel-art-builder.jnyeholt.io`, following corpo's
+The site is hosted on a Cloudflare Worker at `pixel-art-builder.jnyeholt.io`, following corpo's
 [ADR 0008](https://github.com/wintermuted/corpo/blob/main/docs/adr/0008-host-each-app-on-cloudflare-workers-with-one-shared-deploy-token.md)
-and its [hosting runbook](https://github.com/wintermuted/corpo/blob/main/hosting/README.md).
-Until the deploy moves ([#19](https://github.com/wintermuted/pixel-art-builder/issues/19)), CI
-still deploys to GitHub Pages. The Worker serves static files only, with no Worker code:
+and its [hosting runbook](https://github.com/wintermuted/corpo/blob/main/hosting/README.md)
+([#19](https://github.com/wintermuted/pixel-art-builder/issues/19)). These jobs in
+`.github/workflows/ci.yml` deploy it, and
+[`tools/cloudflare-deploy.test.mjs`](tools/cloudflare-deploy.test.mjs) checks their rules:
+
+- `cloudflare` deploys each push to `main`, once the `site` job has assembled the site and its
+  badge. It holds an account-wide Cloudflare token from the `cloudflare` environment, which only
+  `main` can use, so it downloads the `site` artifact and runs only Wrangler, at the version the
+  lockfile pins: no `npm ci`, no repository scripts and no pull request code. It skips itself when
+  its commit is no longer `main`'s head or its run has a later attempt. To deploy again, re-run
+  the latest run on `main`.
+- `cloudflare-health` then checks that the home page and the badge load and that a missing page
+  returns the 404 page. It has no token.
+- `pages` deploys to the old address, `https://wintermuted.github.io/pixel-art-builder/`, only from
+  a manual run on `main`. That address keeps its last deploy until it becomes a notice that the app
+  has moved.
+
+Never connect the Worker to Git in Cloudflare (Workers Builds), because it would deploy its own
+build over CI's.
+
+The Worker serves static files only, with no Worker code:
 
 - [`wrangler.jsonc`](wrangler.jsonc) serves `site/`, the folder CI's `site` job assembles from
   the build and the WCAG checks badge. It has no pull request previews and no `workers.dev`
@@ -94,4 +113,4 @@ The [app README](apps/pixel-art-builder/README.md) describes the features, the
 - [Architecture decisions](docs/adr/README.md)
 
 CI runs on every pull request and ends in one `CI` check. Pushes to `main` publish the app
-to GitHub Pages ([ADR 0003](docs/adr/0003-publish-to-github-pages-from-ci.md)).
+to [Cloudflare Workers](#cloudflare-workers).

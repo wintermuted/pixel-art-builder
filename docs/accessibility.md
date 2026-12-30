@@ -17,7 +17,7 @@ Pixel Art Builder hasn't been evaluated against every WCAG 2.2 Level A and AA su
 
 ## Automated checks
 
-Every pull request runs these checks, and any violation fails it. The badge at the top shows the result on the default branch, and [the latest results](https://github.com/wintermuted/pixel-art-builder/actions/workflows/ci.yml?query=branch%3Amain) list each check.
+Every pull request runs these checks, and any violation fails it. The badge at the top shows whether the page scans passed for the build at the old address, `https://wintermuted.github.io/pixel-art-builder/`. Pushes to `main` now deploy to `https://pixel-art-builder.jnyeholt.io/` instead, so until the badge reads from there ([#19](https://github.com/wintermuted/pixel-art-builder/issues/19)), it describes the last build deployed to the old address. [The latest results](https://github.com/wintermuted/pixel-art-builder/actions/workflows/ci.yml?query=branch%3Amain) list each check.
 
 | Check       | What it covers                                                                                                                                                                                                                                                                                                                                      |
 | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
