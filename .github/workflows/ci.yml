@@ -16,12 +16,13 @@ permissions:
 env:
   NX_DAEMON: 'false'
   NX_TUI: 'false'
-  # The GitHub Pages project site's path. Builds and browser checks use it, so the nested path is tested.
-  BASE_PATH: /pixel-art-builder/
 
 jobs:
   quality:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -38,7 +39,14 @@ jobs:
       - run: npm run format:check
       - run: npm run typecheck
       - run: npm test
+      # Reads the site's address from the repository's Pages settings, so the build follows a
+      # custom domain or a new address without a code change.
+      - name: Read the site's address
+        id: pages
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
       - run: npm run build
+        env:
+          SITE_URL: ${{ steps.pages.outputs.base_url }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: pixel-art-builder-build
@@ -66,6 +74,8 @@ jobs:
       - run: npm ci
       - name: Confirm the image has the lockfile's Chromium
         run: node .github/scripts/playwright-image.cjs
+      # The page scans serve their build at a domain root, and the pseudo-locale checks under a
+      # path, so both kinds of address are tested.
       - name: Page scans
         id: page-scans
         working-directory: apps/pixel-art-builder
@@ -87,6 +97,8 @@ jobs:
         if: ${{ !cancelled() }}
         working-directory: apps/pixel-art-builder
         run: npx playwright test --project=pseudo-locale
+        env:
+          BASE_PATH: /under/a/path/
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:

@@ -1,7 +1,9 @@
 import { defineConfig, devices } from '@playwright/test';
+import { basePath } from './src/build/site';
 
 const PORT = 4174;
-const base = process.env.BASE_PATH ?? '/';
+// The same path the build serves the pages under, from SITE_URL or BASE_PATH, or `/` without them.
+const base = basePath(process.env);
 // Production builds drop the pseudo-locales, so the pages are served from an `e2e` mode build,
 // in its own folder so dist/pixel-art-builder stays a production build.
 const OUT_DIR = '../../dist/pixel-art-builder-e2e';

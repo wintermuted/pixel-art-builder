@@ -4,6 +4,12 @@
 - Date: 2026-12-22
 - Supersedes: None
 - Superseded by: None
+- Status note: Since [#17](https://github.com/wintermuted/pixel-art-builder/issues/17), CI no
+  longer sets `BASE_PATH=/pixel-art-builder/`. The `quality` job reads the site's address from the
+  repository's Pages settings with `actions/configure-pages` and builds with it as `SITE_URL`,
+  which gives the build its base path, so the published site keeps the same paths. The browser
+  checks build without it: the page scans at a domain's root and the pseudo-locale checks under
+  another path, so both kinds of address are tested.
 
 ## Context
 

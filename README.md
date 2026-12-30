@@ -35,6 +35,22 @@ npm run dev        # http://localhost:3100
 
 Run `npx playwright install chromium` once before `npm run e2e`.
 
+## Site address
+
+`npm run build` builds the app for a domain's root. To serve it from another address, give the
+build that address in `SITE_URL`, such as `SITE_URL=https://example.com/pixels/ npm run build`.
+The build takes its base path from it, here `/pixels/`, and gives link previews the address as
+`og:url`. Any other absolute URL the site needs, such as a canonical link, `og:image` or a
+sitemap, should come from `SITE_URL` too, through
+[`apps/pixel-art-builder/src/build/site.ts`](apps/pixel-art-builder/src/build/site.ts).
+`BASE_PATH`, such as `/pixels/`, sets only the path, for a build whose address isn't known. Nx
+keys the cached build on both.
+
+CI reads the address from the repository's Pages settings with `actions/configure-pages` and
+builds with it as `SITE_URL`, so a custom domain or a new address needs no code change. The
+browser checks build without it: the page scans serve the app at a domain's root, and the
+pseudo-locale checks under `/under/a/path/`.
+
 ## Layout
 
 | Path                     | Project                     | What it holds                                                   |
