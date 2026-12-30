@@ -1,16 +1,20 @@
 import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 import path from 'node:path';
-import { basePath, siteUrl, siteUrlTag } from './src/build/site';
+import { basePath, movedSettings, siteUrl, siteUrlTag } from './src/build/site';
 import { notFoundPage } from './src/build/notFoundPage';
 
 const appDirectory = import.meta.dirname;
 const workspaceRoot = path.resolve(appDirectory, '../..');
+// Only the release built for the old address sets MOVED_TO and MOVED_STOP_DATE, so only it shows
+// the notice that the app has moved (see src/build/site.ts).
+const moved = movedSettings(process.env.MOVED_TO, process.env.MOVED_STOP_DATE);
 
 // The Copilot canvas server (.github/extensions/pixel-art-builder/server.mjs) adds its
 // backend plugin inline, so ordinary dev, test and build runs never load server code.
 export default defineConfig({
-  plugins: [react(), siteUrlTag(siteUrl(process.env.SITE_URL)), notFoundPage()],
+  plugins: [react(), siteUrlTag(siteUrl(process.env.SITE_URL), moved), notFoundPage()],
+  define: { __MOVED__: JSON.stringify(moved ?? null) },
   root: appDirectory,
   // Where the site is served comes only from deploy settings, SITE_URL or BASE_PATH, so a build
   // without them works at a domain's root (see src/build/site.ts).

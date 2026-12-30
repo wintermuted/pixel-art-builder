@@ -19,10 +19,13 @@ Pixel Art Builder hasn't been evaluated against every WCAG 2.2 Level A and AA su
 
 Every pull request runs these checks, and any violation fails it. The badge at the top shows whether the page scans passed for the build at the old address, `https://wintermuted.github.io/pixel-art-builder/`. Pushes to `main` now deploy to `https://pixel-art-builder.jnyeholt.io/` instead, so until the badge reads from there ([#19](https://github.com/wintermuted/pixel-art-builder/issues/19)), it describes the last build deployed to the old address. [The latest results](https://github.com/wintermuted/pixel-art-builder/actions/workflows/ci.yml?query=branch%3Amain) list each check.
 
-| Check       | What it covers                                                                                                                                                                                                                                                                                                                                      |
-| ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Static lint | The standard's 27 jsx-a11y rules, on every `.tsx` file.                                                                                                                                                                                                                                                                                             |
-| Pages       | 10 views and dialogs: the editor, the Examples and Combine tabs, an animated example, the New pixel art and spritesheet import dialogs, the asset credits page, the backup restore review and refused-backup message, and the server's 404 page, checked with axe against WCAG 2.2 Level AA in the light and dark themes at 1280 by 720 CSS pixels. |
+| Check        | What it covers                                                                                                                                                                                                                                                                                                                                      |
+| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Static lint  | The standard's 27 jsx-a11y rules, on every `.tsx` file.                                                                                                                                                                                                                                                                                             |
+| Pages        | 10 views and dialogs: the editor, the Examples and Combine tabs, an animated example, the New pixel art and spritesheet import dialogs, the asset credits page, the backup restore review and refused-backup message, and the server's 404 page, checked with axe against WCAG 2.2 Level AA in the light and dark themes at 1280 by 720 CSS pixels. |
+| Moved notice | The notice in the old address's last release, which says the app has moved: checked with axe in the light and dark themes with its backup message showing, in the `en-XA` and `en-Arab` pseudo-locales, and at 320 CSS pixels wide, on a build served under `/pixel-art-builder/`.                                                                  |
+
+A manual run on `main` builds the old address's last release, which shows that notice, and the page scans check that build, so the badge published with it describes the notice too.
 
 The repository has no Storybook, so there is no component layer.
 
@@ -46,7 +49,7 @@ None known.
 
 - **Browsers:** Chromium in the automated checks.
 - **Themes and modes:** light and dark, with reduced motion.
-- **Viewports:** 1280 by 720 CSS pixels.
+- **Viewports:** 1280 by 720 CSS pixels, and 320 by 640 for the old address's notice.
 - **Assistive technology:** none yet; the manual checks will use NVDA with Firefox and VoiceOver with Safari.
 
 Pixel Art Builder relies on HTML, CSS, JavaScript, WAI-ARIA and the canvas element to work with your browser and assistive technology.

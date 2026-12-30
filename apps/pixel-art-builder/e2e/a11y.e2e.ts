@@ -67,7 +67,7 @@ const VIEWS: { name: string; open: (page: Page) => Promise<unknown> }[] = [
     name: 'asset credits page',
     open: async (page) => {
       await page.getByRole('button', { name: 'Asset credits' }).click();
-      await page.getByRole('button', { name: /back/i }).waitFor();
+      await page.getByRole('button', { name: 'Back to editor' }).waitFor();
     },
   },
   {

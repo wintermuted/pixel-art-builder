@@ -6,6 +6,7 @@ import './styles.css';
 import './i18n/config';
 import { Message, causeMessage } from './i18n/message';
 import PixelArtApp from './editor/PixelArtApp';
+import MovedNotice from './editor/MovedNotice';
 import { BrowserArtworkStore, createBrowserStore } from './storage/store';
 import { LocalPixelLibrary } from './storage/localLibrary';
 import { THEME_STORAGE_KEY } from './storage/settingsKeys';
@@ -35,15 +36,14 @@ const storeError: Message | null =
   created instanceof BrowserArtworkStore
     ? null
     : { key: 'messages.startupStorage', values: { detail: causeMessage(created) } };
+const backupStorage = created instanceof BrowserArtworkStore ? window.localStorage : undefined;
 
 ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
   <React.StrictMode>
     <ThemeProvider storageKey={THEME_STORAGE_KEY}>
-      <PixelArtApp
-        store={store}
-        storeError={storeError}
-        backupStorage={created instanceof BrowserArtworkStore ? window.localStorage : undefined}
-      />
+      {/* Only the old address's last release has __MOVED__, so other builds leave the notice out. */}
+      {__MOVED__ && <MovedNotice moved={__MOVED__} storage={backupStorage} />}
+      <PixelArtApp store={store} storeError={storeError} backupStorage={backupStorage} />
     </ThemeProvider>
   </React.StrictMode>,
 );

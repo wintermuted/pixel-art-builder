@@ -337,7 +337,7 @@ See [docs/internationalization.md](../../docs/internationalization.md).
 
 ```bash
 npx nx run @pixel-art-builder/app:test   # unit and component tests
-npm run e2e                                # axe page scans and pseudo-locale checks
+npm run e2e                                # axe page scans, pseudo-locale checks and the moved notice
 ```
 
 Tests cover strict validation, the version 2 palette/rows codec and version 1

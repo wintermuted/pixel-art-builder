@@ -2,6 +2,7 @@ import { LANGUAGE_STORAGE_KEY } from '@pixel-art-builder/i18n';
 import { isRecord } from '../domain/documentChecks';
 import { VIEW_STORAGE_KEY, parseViewSettings } from '../editor/view';
 import { PixelArtError } from '../i18n/PixelArtError';
+import { downloadBlob } from './files';
 import {
   DOCUMENT_PREFIX,
   DRAFT_PREFIX,
@@ -191,6 +192,24 @@ export function backupFileName(now: Date): string {
 /** Returns a backup as the text of its file. */
 export function serializeBackup(backup: Backup): string {
   return JSON.stringify(backup);
+}
+
+/**
+ * Downloads one file holding every artwork, draft and setting the app keeps in `storage`, as the
+ * Library tab's "Back up all data" and the moved notice do. Nothing is sent over the network.
+ *
+ * @param storage - The browser storage, such as `localStorage`.
+ * @param now - When the backup is made. Defaults to now.
+ * @returns The file's name, and how many stored items couldn't be read and were left out.
+ */
+export function downloadBackup(
+  storage: Storage,
+  now: Date = new Date(),
+): { file: string; skipped: number } {
+  const { backup, skipped } = createBackup(storage, now);
+  const file = backupFileName(now);
+  downloadBlob(new Blob([serializeBackup(backup)], { type: 'application/json' }), file);
+  return { file, skipped };
 }
 
 /**

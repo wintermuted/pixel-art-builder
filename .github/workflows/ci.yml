@@ -47,9 +47,40 @@ jobs:
         id: pages
         if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+      # That build is the old address's last release, which tells people the app has moved and that
+      # the old address stops serving it 90 days after the run (corpo's hosting runbook, step 4).
+      - name: Turn on the moved notice
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+        run: |
+          echo "MOVED_TO=https://pixel-art-builder.jnyeholt.io/" >> "$GITHUB_ENV"
+          echo "MOVED_STOP_DATE=$(date -u -d '+90 days' +%F)" >> "$GITHUB_ENV"
       - run: npm run build
         env:
           SITE_URL: ${{ steps.pages.outputs.base_url || 'https://pixel-art-builder.jnyeholt.io/' }}
+      # A release without the notice must never reach the old address. The minifier writes a string
+      # in any of JavaScript's quotes, so each value is looked for as a whole string in each of them.
+      - name: Check the build has the moved notice
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+        run: |
+          for value in "$MOVED_TO" "$MOVED_STOP_DATE"; do
+            found=
+            for quote in '"' "'" '`'; do
+              if grep -qF -- "$quote$value$quote" dist/pixel-art-builder/assets/*.js; then
+                found=yes
+              fi
+            done
+            if [ -z "$found" ]; then
+              echo "::error::The build's scripts don't have the moved notice's \"$value\"."
+              exit 1
+            fi
+          done
+          for tag in "<link rel=\"canonical\" href=\"$MOVED_TO\">" "<meta property=\"og:url\" content=\"$MOVED_TO\">"; do
+            if ! grep -qF -- "$tag" dist/pixel-art-builder/index.html; then
+              echo "::error::index.html doesn't have $tag"
+              exit 1
+            fi
+          done
+          echo "The notice links to $MOVED_TO and says the old address stops on $MOVED_STOP_DATE."
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: pixel-art-builder-build
@@ -77,6 +108,13 @@ jobs:
       - run: npm ci
       - name: Confirm the image has the lockfile's Chromium
         run: node .github/scripts/playwright-image.cjs
+      # On a manual run on main, the checks build the old address's last release, with the moved
+      # notice, so the badge published with it describes it.
+      - name: Turn on the moved notice
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+        run: |
+          echo "MOVED_TO=https://pixel-art-builder.jnyeholt.io/" >> "$GITHUB_ENV"
+          echo "MOVED_STOP_DATE=$(date -u -d '+90 days' +%F)" >> "$GITHUB_ENV"
       # The page scans serve their build at a domain root, and the pseudo-locale checks under a
       # path, so both kinds of address are tested.
       - name: Page scans
@@ -102,6 +140,12 @@ jobs:
         run: npx playwright test --project=pseudo-locale
         env:
           BASE_PATH: /under/a/path/
+      # Builds the old address's last release under its path, with the notice that the app has
+      # moved, and checks the notice, its backup button and the page's canonical URL.
+      - name: Check the old address's moved notice
+        if: ${{ !cancelled() }}
+        working-directory: apps/pixel-art-builder
+        run: npx playwright test -c playwright.moved.config.ts
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:

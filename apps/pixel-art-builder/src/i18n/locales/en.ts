@@ -250,6 +250,12 @@ const en = {
     by: 'By {{author}}',
     license: 'CC0 1.0 (public domain)',
   },
+  /** The notice that only the old address's last release shows, after the app moved. */
+  moved: {
+    heading: 'Pixel Art Builder has moved to <site>{{address}}</site>.',
+    body: 'Your artwork stays in this browser, at this address. To keep it, back it up here and restore it at the new address. This address stops serving the app on <date>{{date}}</date>.',
+    backUp: 'Back up your artwork',
+  },
   /** The server's 404 page, which the build writes for addresses that have no page. */
   notFound: {
     title: 'Page not found · Pixel Art Builder',
