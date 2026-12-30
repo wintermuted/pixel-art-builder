@@ -25,7 +25,7 @@ Every pull request runs these checks, and any violation fails it. The badge at t
 | Pages        | 10 views and dialogs: the editor, the Examples and Combine tabs, an animated example, the New pixel art and spritesheet import dialogs, the asset credits page, the backup restore review and refused-backup message, and the server's 404 page, checked with axe against WCAG 2.2 Level AA in the light and dark themes at 1280 by 720 CSS pixels. |
 | Moved notice | The notice in the old address's last release, which says the app has moved: checked with axe in the light and dark themes with its backup message showing, in the `en-XA` and `en-Arab` pseudo-locales, and at 320 CSS pixels wide, on a build served under `/pixel-art-builder/`.                                                                  |
 
-The page scans checked the old address's last release, which shows that notice, so the badge published there with it describes the notice too. Nothing publishes to the old address now, so that badge doesn't change.
+A manual run on `main` builds the old address's last release, which shows that notice, and the page scans check that build, so the badge published with it describes the notice too.
 
 The repository has no Storybook, so there is no component layer.
 
