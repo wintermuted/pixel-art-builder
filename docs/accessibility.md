@@ -1,11 +1,11 @@
 # Accessibility statement for Pixel Art Builder
 
-[![WCAG 2.2 AA checks](https://img.shields.io/endpoint?url=https%3A%2F%2Fwintermuted.github.io%2Fpixel-art-builder%2Fbadges%2Faccessibility.json)](https://github.com/wintermuted/pixel-art-builder/actions/workflows/ci.yml?query=branch%3Amain)
+[![WCAG 2.2 AA checks](https://img.shields.io/endpoint?url=https%3A%2F%2Fpixel-art-builder.jnyeholt.io%2Fbadges%2Faccessibility.json)](https://github.com/wintermuted/pixel-art-builder/actions/workflows/ci.yml?query=branch%3Amain)
 [![Manual accessibility check: not yet](https://img.shields.io/badge/manual_check-not_yet-6e7781)](#manual-checks)
 
 Pixel Art Builder should be usable by everyone, including people who use a keyboard, a screen reader, zoom or reduced motion. This statement says what we check, what we know doesn't work yet and how to tell us about a barrier.
 
-Last updated: December 22, 2026.
+Last updated: December 30, 2026.
 
 ## Target
 
@@ -17,7 +17,7 @@ Pixel Art Builder hasn't been evaluated against every WCAG 2.2 Level A and AA su
 
 ## Automated checks
 
-Every pull request runs these checks, and any violation fails it. The badge at the top shows whether the page scans passed for the build at the old address, `https://wintermuted.github.io/pixel-art-builder/`. Pushes to `main` now deploy to `https://pixel-art-builder.jnyeholt.io/` instead, so until the badge reads from there ([#19](https://github.com/wintermuted/pixel-art-builder/issues/19)), it describes the last build deployed to the old address. [The latest results](https://github.com/wintermuted/pixel-art-builder/actions/workflows/ci.yml?query=branch%3Amain) list each check.
+Every pull request runs these checks, and any violation fails it. The badge at the top shows whether the page scans passed on `main`, for the build the site at `https://pixel-art-builder.jnyeholt.io/` shows, and [the latest results](https://github.com/wintermuted/pixel-art-builder/actions/workflows/ci.yml?query=branch%3Amain) list each check.
 
 | Check       | What it covers                                                                                                                                                                                                                                                                                                                                      |
 | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
