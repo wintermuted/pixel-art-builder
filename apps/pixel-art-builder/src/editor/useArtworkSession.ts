@@ -55,6 +55,11 @@ export interface ArtworkSession {
   dismissError: () => void;
   /** Shows an error message as {@link ArtworkSession.error}. */
   reportError: (message: Message) => void;
+  /**
+   * Reports that the open artwork's saved copy changed while it has unsaved edits, which the
+   * editor keeps, and offers to save them as a copy.
+   */
+  reportConflict: () => void;
   /** Clears {@link ArtworkSession.notice}. */
   dismissNotice: () => void;
   /** Reloads the saved artwork and draft listings from the store. */
@@ -456,6 +461,10 @@ export default function useArtworkSession(
       setConflict(false);
     },
     reportError: setError,
+    reportConflict: () => {
+      setConflict(true);
+      setError({ key: 'messages.changedWhileDirty' });
+    },
     dismissNotice,
     refresh,
     save,

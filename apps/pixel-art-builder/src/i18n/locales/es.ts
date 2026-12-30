@@ -1,5 +1,6 @@
 import type { Translation } from '@pixel-art-builder/i18n';
 import type en from './en';
+import esBackup from './esBackup';
 import esErrors from './esErrors';
 import esMessages from './esMessages';
 import esSheet from './esSheet';
@@ -7,6 +8,7 @@ import esSheet from './esSheet';
 /** The Spanish translations for the Pixel Art Builder, in the default namespace. */
 const es: Translation<typeof en> = {
   ...esSheet,
+  backup: esBackup,
   errors: esErrors,
   messages: esMessages,
   app: {

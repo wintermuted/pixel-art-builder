@@ -112,6 +112,32 @@ before opening it for editing.
 | Ctrl+Z, Ctrl+Shift+Z or Y | Undo, redo                   |
 | Ctrl+S                    | Save                         |
 
+### Back up and restore
+
+The editor keeps artwork in the browser, tied to the site's address, so another
+browser or site starts empty. To move your work, open the **Library** tab and
+choose **Back up all data**. That downloads
+`pixel-art-builder-backup-YYYY-MM-DD.json`, holding every saved artwork, every
+recoverable draft, the view settings, the editor's and canvas panel's themes and
+the language. The file stays on your device: nothing is uploaded, and it holds no
+passwords or tokens.
+
+To restore, choose **Restore from backup** in the same tab and pick the file. The
+editor shows when the backup was made and what it holds, and changes nothing until
+you choose **Restore**:
+
+- Each artwork and draft keeps its id and revision. Artwork and drafts saved here
+  that the backup doesn't have stay.
+- If a saved artwork or draft here has the same id as one in the backup but
+  different content, the review names it and the button reads **Replace and
+  restore**.
+- The backup's settings replace the ones here and take effect straight away.
+- If the backup replaces the open artwork, the editor reopens it. If the open
+  artwork has unsaved edits, they stay and the editor offers **Save as copy**.
+
+A file that isn't a Pixel Art Builder backup, comes from another app or uses a
+newer backup format is refused with a message, and nothing changes.
+
 ## `.pixel.json` format (version 2)
 
 ```json
@@ -167,6 +193,18 @@ store (below) serializes UI and agent writes for a stronger guarantee.
 Drafts (`pixel-art:v1:draft:<id>`) keep their base revision; if the saved
 artwork changed since, saving reports a conflict and offers **Save as copy**.
 Corrupt entries are skipped and reported rather than breaking the library.
+
+The view settings are under `pixel-art-builder.view.v1`, the editor's and canvas
+panel's themes under `pixel-art:theme` and `pixel-art:canvas-theme`, and the
+language under `i18nextLng`. A backup (see [Back up and restore](#back-up-and-restore))
+is `{ "app": "pixel-art-builder", "schemaVersion": 1, "exportedAt", "data" }`,
+where `data` holds `artworks` and `drafts` as lists of `{ revision, document }`
+and `settings` by their storage keys, with the view settings as an object. Stored
+items that can't be read are left out of a backup, and the editor says how many.
+Restoring checks the whole file before writing anything, and puts back everything
+it wrote if storage fills up part way. `src/storage/backup.ts` reads and writes
+backups; the canvas panel has no backup section, because its artwork is already
+files in the worktree.
 
 If `localStorage` is unavailable, the editor still works for the current tab and
 shows an error; export JSON to keep work.

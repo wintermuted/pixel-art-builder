@@ -8,8 +8,10 @@ import {
 import { PixelArtError } from '../i18n/PixelArtError';
 
 const PREFIX = 'pixel-art:v1:';
-const DOCUMENT_PREFIX = `${PREFIX}doc:`;
-const DRAFT_PREFIX = `${PREFIX}draft:`;
+/** The `localStorage` key prefix of saved artwork, followed by the artwork's id. */
+export const DOCUMENT_PREFIX = `${PREFIX}doc:`;
+/** The `localStorage` key prefix of recoverable drafts, followed by the artwork's id. */
+export const DRAFT_PREFIX = `${PREFIX}draft:`;
 const REVISION_PATTERN = /^[a-z0-9-]{1,80}$/;
 
 /** A saved artwork's summary in a listing. */
@@ -100,7 +102,7 @@ function newRevision(): string {
 }
 
 /** Returns the stored text for a document and its revision. */
-function encode(entry: RevisionedDocument): string {
+export function encodeStoredDocument(entry: RevisionedDocument): string {
   return `{"revision":${JSON.stringify(entry.revision)},"document":${serializePixelDocument(entry.document)}}`;
 }
 
@@ -115,7 +117,7 @@ function encode(entry: RevisionedDocument): string {
  * @throws `PixelArtError` if the text is missing, too large, malformed or for another id, or
  * `PixelDocumentError` if the document is invalid.
  */
-function decode(
+export function decodeStoredDocument(
   text: string | null,
   id: string,
   missing: 'artworkNotFound' | 'draftNotFound' = 'artworkNotFound',
@@ -170,7 +172,7 @@ export class LocalPixelLibrary {
 
   /** Loads saved artwork with its revision. */
   load(id: string): StorageResult<RevisionedDocument> {
-    return attempt(() => decode(this.storage.getItem(`${DOCUMENT_PREFIX}${id}`), id));
+    return attempt(() => decodeStoredDocument(this.storage.getItem(`${DOCUMENT_PREFIX}${id}`), id));
   }
 
   /**
@@ -188,7 +190,8 @@ export class LocalPixelLibrary {
     return attempt(() => {
       const key = `${DOCUMENT_PREFIX}${document.id}`;
       const existing = this.storage.getItem(key);
-      const current = existing === null ? null : decode(existing, document.id).revision;
+      const current =
+        existing === null ? null : decodeStoredDocument(existing, document.id).revision;
       if (existing !== null && expectedRevision === null)
         throw new StorageConflictError('alreadyExists', { id: document.id });
       if (existing === null && expectedRevision !== null)
@@ -196,7 +199,7 @@ export class LocalPixelLibrary {
       if (existing !== null && current !== expectedRevision)
         throw new StorageConflictError('changedSinceEdits');
       const entry = { document, revision: newRevision() };
-      this.storage.setItem(key, encode(entry));
+      this.storage.setItem(key, encodeStoredDocument(entry));
       return entry;
     });
   }
@@ -210,7 +213,7 @@ export class LocalPixelLibrary {
       const key = `${DOCUMENT_PREFIX}${id}`;
       const existing = this.storage.getItem(key);
       if (existing === null) return;
-      if (decode(existing, id).revision !== expectedRevision)
+      if (decodeStoredDocument(existing, id).revision !== expectedRevision)
         throw new StorageConflictError('changedBeforeDelete');
       this.storage.removeItem(key);
     });
@@ -226,7 +229,7 @@ export class LocalPixelLibrary {
     return attempt(() =>
       this.storage.setItem(
         `${DRAFT_PREFIX}${document.id}`,
-        encode({ document, revision: baseRevision }),
+        encodeStoredDocument({ document, revision: baseRevision }),
       ),
     );
   }
@@ -238,7 +241,9 @@ export class LocalPixelLibrary {
 
   /** Loads a draft with the revision its edits started from. */
   loadDraft(id: string): StorageResult<RevisionedDocument> {
-    return attempt(() => decode(this.storage.getItem(`${DRAFT_PREFIX}${id}`), id, 'draftNotFound'));
+    return attempt(() =>
+      decodeStoredDocument(this.storage.getItem(`${DRAFT_PREFIX}${id}`), id, 'draftNotFound'),
+    );
   }
 
   /** Deletes an artwork's draft, if any. */
@@ -254,7 +259,7 @@ export class LocalPixelLibrary {
         const key = this.storage.key(index);
         if (!key?.startsWith(prefix)) continue;
         try {
-          const { id, name, width, height } = decode(
+          const { id, name, width, height } = decodeStoredDocument(
             this.storage.getItem(key),
             key.slice(prefix.length),
           ).document;

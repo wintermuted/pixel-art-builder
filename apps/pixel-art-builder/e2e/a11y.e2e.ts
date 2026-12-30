@@ -2,6 +2,7 @@
 // `dark` Playwright projects run it once per color theme. Run with `npm run e2e`.
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import { OTHER_APP_BACKUP, RESTORE_BACKUP, chooseBackup } from './backupFiles';
 
 /** The axe-core tags for every WCAG 2.0, 2.1 and 2.2 Level A and AA success criterion. */
 const WCAG_22_AA_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
@@ -67,6 +68,23 @@ const VIEWS: { name: string; open: (page: Page) => Promise<unknown> }[] = [
     open: async (page) => {
       await page.getByRole('button', { name: 'Asset credits' }).click();
       await page.getByRole('button', { name: /back/i }).waitFor();
+    },
+  },
+  {
+    name: 'backup restore review',
+    open: async (page) => {
+      await chooseBackup(page, RESTORE_BACKUP);
+      await page.getByRole('group', { name: 'Restore this backup?' }).waitFor();
+    },
+  },
+  {
+    name: 'refused backup',
+    open: async (page) => {
+      await chooseBackup(page, OTHER_APP_BACKUP);
+      await page
+        .getByTestId('backup-problem')
+        .getByText(/a backup from/)
+        .waitFor();
     },
   },
 ];

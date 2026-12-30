@@ -7,14 +7,19 @@ import {
   Card,
   CardBody,
   Tabs,
+  type ThemePreference,
   Toast,
   useTheme,
 } from '@wintermuted/ui-react';
+import { LANGUAGE_STORAGE_KEY } from '@pixel-art-builder/i18n';
 import { PixelDocument, createPixelDocument } from '../domain';
 import { Message, messageText } from '../i18n/message';
+import { CheckedBackup } from '../storage/backup';
 import { newDocumentId } from '../storage/files';
+import { THEME_STORAGE_KEY } from '../storage/settingsKeys';
 import { ArtworkStore } from '../storage/store';
 import AssetCreditsPage from './AssetCreditsPage';
+import BackupPanel from './BackupPanel';
 import CanvasViewport from './CanvasViewport';
 import DocumentPanel from './DocumentPanel';
 import FramePanel from './FramePanel';
@@ -30,7 +35,13 @@ import Toolbar from './Toolbar';
 import useArtworkSession from './useArtworkSession';
 import usePixelEditor from './usePixelEditor';
 import usePlayback from './usePlayback';
-import { ViewSettings, loadViewSettings, saveViewSettings } from './view';
+import {
+  ViewSettings,
+  VIEW_STORAGE_KEY,
+  loadViewSettings,
+  parseViewSettings,
+  saveViewSettings,
+} from './view';
 import ViewPanel from './ViewPanel';
 
 /** Props for {@link PixelArtApp}. */
@@ -53,6 +64,12 @@ interface Props {
   confirm?: (message: string) => boolean;
   /** Whether the View panel shows the theme picker. Defaults to `true`. */
   showThemeSelect?: boolean;
+  /**
+   * The browser storage that the Library tab backs up and restores, such as `localStorage`. The
+   * editor's theme must be saved in it under `THEME_STORAGE_KEY`. Without it, as in the canvas
+   * panel, the tab has no backup section.
+   */
+  backupStorage?: Storage;
 }
 
 /**
@@ -81,8 +98,9 @@ export default function PixelArtApp({
   initialRevision = null,
   confirm = (message) => window.confirm(message),
   showThemeSelect = true,
+  backupStorage,
 }: Props): React.JSX.Element {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const place = t(`store.${store.kind}`);
   const [initial] = useState(
     () =>
@@ -101,9 +119,23 @@ export default function PixelArtApp({
     saveViewSettings(next);
   }, []);
   const playback = usePlayback(editor.document.frames, editor.frameIndex);
-  const { resolvedTheme } = useTheme();
+  const { resolvedTheme, setPreference } = useTheme();
   const { undo, redo } = editor;
   const { save } = session;
+
+  // Shows what a restored backup changed: its settings, its artwork in the Library, and the open
+  // artwork if the backup replaced it. Unsaved edits are never replaced.
+  const showRestored = (backup: CheckedBackup) => {
+    const { settings } = backup;
+    if (settings[VIEW_STORAGE_KEY]) setViewState(parseViewSettings(settings[VIEW_STORAGE_KEY]));
+    if (settings[THEME_STORAGE_KEY]) setPreference(settings[THEME_STORAGE_KEY] as ThemePreference);
+    if (settings[LANGUAGE_STORAGE_KEY]) void i18n.changeLanguage(settings[LANGUAGE_STORAGE_KEY]);
+    void session.refresh();
+    const open = backup.artworks.find((entry) => entry.document.id === editor.document.id);
+    if (!open || open.revision === session.revision) return;
+    if (editor.dirty) session.reportConflict();
+    else void session.open(open.document.id);
+  };
 
   useEffect(() => {
     if (showCredits) return;
@@ -239,12 +271,17 @@ export default function PixelArtApp({
                       </>
                     ),
                     content: (
-                      <LibraryPanel
-                        session={session}
-                        currentId={editor.document.id}
-                        place={place}
-                        confirmDelete={(name) => confirm(t('app.confirmDelete', { name, place }))}
-                      />
+                      <>
+                        <LibraryPanel
+                          session={session}
+                          currentId={editor.document.id}
+                          place={place}
+                          confirmDelete={(name) => confirm(t('app.confirmDelete', { name, place }))}
+                        />
+                        {backupStorage && (
+                          <BackupPanel storage={backupStorage} onRestored={showRestored} />
+                        )}
+                      </>
                     ),
                   },
                   {

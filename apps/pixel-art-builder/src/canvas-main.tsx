@@ -9,6 +9,7 @@ import { PixelDocument } from './domain';
 import PixelArtApp from './editor/PixelArtApp';
 import i18n from './i18n/config';
 import { Message, failureMessage } from './i18n/message';
+import { CANVAS_THEME_STORAGE_KEY } from './storage/settingsKeys';
 
 /** Replaces the page with a plain text message. */
 function renderMessage(message: string): void {
@@ -44,7 +45,7 @@ async function start(): Promise<void> {
   }
   ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
     <React.StrictMode>
-      <ThemeProvider storageKey="pixel-art:canvas-theme">
+      <ThemeProvider storageKey={CANVAS_THEME_STORAGE_KEY}>
         <HostThemeSync />
         <PixelArtApp
           store={store}
