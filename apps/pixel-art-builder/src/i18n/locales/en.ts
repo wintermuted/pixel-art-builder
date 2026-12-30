@@ -250,6 +250,13 @@ const en = {
     by: 'By {{author}}',
     license: 'CC0 1.0 (public domain)',
   },
+  /** The server's 404 page, which the build writes for addresses that have no page. */
+  notFound: {
+    title: 'Page not found · Pixel Art Builder',
+    heading: 'Page not found',
+    body: "There's no page at this address. The link may be wrong, or the page may have moved.",
+    link: 'Open Pixel Art Builder',
+  },
 };
 
 export default en;

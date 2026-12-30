@@ -98,3 +98,12 @@ for (const { name, open } of VIEWS) {
     expect(violations.map(describeViolation)).toEqual([]);
   });
 }
+
+// The server's 404 page is plain HTML outside the app, so it follows the system's color scheme,
+// which the `light` and `dark` projects set, rather than the app's theme setting.
+test('404 page has no WCAG 2.2 AA violations', async ({ page }) => {
+  await page.goto('./404.html');
+  await page.getByRole('heading', { name: 'Page not found' }).waitFor();
+  const { violations } = await new AxeBuilder({ page }).withTags(WCAG_22_AA_TAGS).analyze();
+  expect(violations.map(describeViolation)).toEqual([]);
+});

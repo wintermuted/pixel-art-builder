@@ -24,3 +24,7 @@ npm-debug.log*
 
 # Local accessibility badge output
 badge/
+
+# The site as CI's site job assembles it, for `wrangler dev`, and Wrangler's local state.
+/site/
+.wrangler/

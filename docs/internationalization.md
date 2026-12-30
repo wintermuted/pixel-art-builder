@@ -54,7 +54,8 @@ editor and credits headers. The catalogs are split by area (`enSheet`,
 - `npm run e2e` loads each view and dialog in `en-XA` and `en-Arab`
   (see `apps/pixel-art-builder/e2e/pseudo-locale.e2e.ts`). Views are reached by clicking, so new ones go
   in that spec. Parts of a sentence that are content, such as an artwork name,
-  are matched by the value of `{{name}}` in the message.
+  are matched by the value of `{{name}}` in the message. It also loads the server's 404 page,
+  which builds other than production write in each pseudo-locale.
 
 ## Not covered yet
 
@@ -63,3 +64,5 @@ editor and credits headers. The catalogs are split by area (`enSheet`,
   ships, the pseudo-locale pass allows `Close` and `Close dialog` on the two dialog
   views, with that link in the spec.
 - File-format validation messages and canvas-server messages are English only.
+- The server's 404 page is English only. It's one static page for every address, and the app
+  picks its language in the browser. The Spanish catalog has its text for when it can be served.

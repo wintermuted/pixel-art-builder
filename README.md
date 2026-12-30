@@ -51,6 +51,30 @@ builds with it as `SITE_URL`, so a custom domain or a new address needs no code 
 browser checks build without it: the page scans serve the app at a domain's root, and the
 pseudo-locale checks under `/under/a/path/`.
 
+### Cloudflare Workers
+
+The site is moving to a Cloudflare Worker at `pixel-art-builder.jnyeholt.io`, following corpo's
+[ADR 0008](https://github.com/wintermuted/corpo/blob/main/docs/adr/0008-host-each-app-on-cloudflare-workers-with-one-shared-deploy-token.md)
+and its [hosting runbook](https://github.com/wintermuted/corpo/blob/main/hosting/README.md).
+Until the deploy moves ([#19](https://github.com/wintermuted/pixel-art-builder/issues/19)), CI
+still deploys to GitHub Pages. The Worker serves static files only, with no Worker code:
+
+- [`wrangler.jsonc`](wrangler.jsonc) serves `site/`, the folder CI's `site` job assembles from
+  the build and the WCAG checks badge. It has no pull request previews and no `workers.dev`
+  address.
+- [`apps/pixel-art-builder/public/_headers`](apps/pixel-art-builder/public/_headers) sets the
+  security headers on every response. The build copies it to the site's root, where Cloudflare
+  reads it and GitHub Pages serves it as a plain file.
+- The build writes a `404.html` from the English catalog, which Cloudflare serves with status
+  404 for any address that has no file. The server shows it at the missing page's own address,
+  so its link starts at the path in `SITE_URL`, or at `/` without it. Builds other than
+  production also write `en-XA/404.html` and `en-Arab/404.html` for the pseudo-locale checks.
+
+To try the Cloudflare setup without a Cloudflare account, build, copy `dist/pixel-art-builder`
+to `site/`, and run `npx wrangler dev`, which serves `site/` at <http://localhost:8787/> with
+the headers and the 404 page. `npx wrangler deploy --dry-run` checks the configuration without
+deploying.
+
 ## Layout
 
 | Path                     | Project                     | What it holds                                                   |

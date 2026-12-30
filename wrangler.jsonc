@@ -1,0 +1,30 @@
+// Cloudflare Worker configuration for a wintermuted app, from corpo's hosting template.
+// It follows ADR 0008 and the move runbook:
+// https://github.com/wintermuted/corpo/blob/main/hosting/README.md
+// Wrangler 4.135.0 or later reads this file.
+// It's stored as oxfmt formats it, with trailing commas, so it passes the format check.
+// Wrangler reads it as it is.
+// Don't add "main" or "build". The deploy job holds an account-wide Cloudflare token, so it
+// runs only Wrangler on the site CI built, never code from the repository.
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  // The Worker's name, the same as the repository's.
+  "name": "pixel-art-builder",
+  // The day this file was copied. Static assets don't depend on it, but Wrangler requires one.
+  "compatibility_date": "2026-12-29",
+  "assets": {
+    // The folder CI's site job assembles from dist/pixel-art-builder and the WCAG checks badge,
+    // and the deploy job downloads. `wrangler dev` serves a local copy from the same place.
+    "directory": "./site",
+    // The app has no path routes, so unknown pages get the nearest 404.html with a 404.
+    "not_found_handling": "404-page",
+    // Cloudflare's default: /canvas serves canvas.html, and /canvas.html redirects to /canvas.
+    "html_handling": "auto-trailing-slash",
+  },
+  // Production is served only at pixel-art-builder.jnyeholt.io.
+  "routes": [{ "pattern": "pixel-art-builder.jnyeholt.io", "custom_domain": true }],
+  "workers_dev": false,
+  // The app has no pull request previews (corpo ADR 0008, decision 3), so it has no
+  // workers.dev preview addresses and no "previews" block.
+  "preview_urls": false,
+}

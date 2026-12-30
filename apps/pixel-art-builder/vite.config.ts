@@ -2,6 +2,7 @@ import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 import path from 'node:path';
 import { basePath, siteUrl, siteUrlTag } from './src/build/site';
+import { notFoundPage } from './src/build/notFoundPage';
 
 const appDirectory = import.meta.dirname;
 const workspaceRoot = path.resolve(appDirectory, '../..');
@@ -9,7 +10,7 @@ const workspaceRoot = path.resolve(appDirectory, '../..');
 // The Copilot canvas server (.github/extensions/pixel-art-builder/server.mjs) adds its
 // backend plugin inline, so ordinary dev, test and build runs never load server code.
 export default defineConfig({
-  plugins: [react(), siteUrlTag(siteUrl(process.env.SITE_URL))],
+  plugins: [react(), siteUrlTag(siteUrl(process.env.SITE_URL)), notFoundPage()],
   root: appDirectory,
   // Where the site is served comes only from deploy settings, SITE_URL or BASE_PATH, so a build
   // without them works at a domain's root (see src/build/site.ts).
