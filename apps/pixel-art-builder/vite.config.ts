@@ -1,22 +1,19 @@
 import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 import path from 'node:path';
+import { basePath, siteUrl, siteUrlTag } from './src/build/site';
 
 const appDirectory = import.meta.dirname;
 const workspaceRoot = path.resolve(appDirectory, '../..');
 
-/** The path the app is served under, such as `/pixel-art-builder/` on GitHub Pages. */
-const base = process.env.BASE_PATH ?? '/';
-if (!/^\/(?:[A-Za-z0-9._~-]+\/)*$/.test(base)) {
-  throw new Error('BASE_PATH must be an absolute path ending in /');
-}
-
 // The Copilot canvas server (.github/extensions/pixel-art-builder/server.mjs) adds its
 // backend plugin inline, so ordinary dev, test and build runs never load server code.
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), siteUrlTag(siteUrl(process.env.SITE_URL))],
   root: appDirectory,
-  base,
+  // Where the site is served comes only from deploy settings, SITE_URL or BASE_PATH, so a build
+  // without them works at a domain's root (see src/build/site.ts).
+  base: basePath(process.env),
   server: {
     port: 3100,
     strictPort: false,
