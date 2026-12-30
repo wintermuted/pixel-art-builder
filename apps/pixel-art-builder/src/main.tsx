@@ -8,8 +8,7 @@ import { Message, causeMessage } from './i18n/message';
 import PixelArtApp from './editor/PixelArtApp';
 import { BrowserArtworkStore, createBrowserStore } from './storage/store';
 import { LocalPixelLibrary } from './storage/localLibrary';
-
-const THEME_KEY = 'pixel-art:theme';
+import { THEME_STORAGE_KEY } from './storage/settingsKeys';
 
 /**
  * Returns a store kept in memory for this tab, which keeps the editor usable (with JSON
@@ -39,8 +38,12 @@ const storeError: Message | null =
 
 ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
   <React.StrictMode>
-    <ThemeProvider storageKey={THEME_KEY}>
-      <PixelArtApp store={store} storeError={storeError} />
+    <ThemeProvider storageKey={THEME_STORAGE_KEY}>
+      <PixelArtApp
+        store={store}
+        storeError={storeError}
+        backupStorage={created instanceof BrowserArtworkStore ? window.localStorage : undefined}
+      />
     </ThemeProvider>
   </React.StrictMode>,
 );

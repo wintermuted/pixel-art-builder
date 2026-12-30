@@ -1,3 +1,4 @@
+import enBackup from './enBackup';
 import enErrors from './enErrors';
 import enMessages from './enMessages';
 import enSheet from './enSheet';
@@ -5,6 +6,7 @@ import enSheet from './enSheet';
 /** The English messages for the Pixel Art Builder, in the default namespace. */
 const en = {
   ...enSheet,
+  backup: enBackup,
   errors: enErrors,
   messages: enMessages,
   app: {

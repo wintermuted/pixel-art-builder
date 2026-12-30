@@ -19,10 +19,10 @@ Pixel Art Builder hasn't been evaluated against every WCAG 2.2 Level A and AA su
 
 Every pull request runs these checks, and any violation fails it. The badge at the top shows the result on the default branch, and [the latest results](https://github.com/wintermuted/pixel-art-builder/actions/workflows/ci.yml?query=branch%3Amain) list each check.
 
-| Check       | What it covers                                                                                                                                                                                                                                                        |
-| ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Static lint | The standard's 27 jsx-a11y rules, on every `.tsx` file.                                                                                                                                                                                                               |
-| Pages       | 7 views and dialogs: the editor, the Examples and Combine tabs, an animated example, the New pixel art and spritesheet import dialogs, and the asset credits page, checked with axe against WCAG 2.2 Level AA in the light and dark themes at 1280 by 720 CSS pixels. |
+| Check       | What it covers                                                                                                                                                                                                                                                                                                              |
+| ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Static lint | The standard's 27 jsx-a11y rules, on every `.tsx` file.                                                                                                                                                                                                                                                                     |
+| Pages       | 9 views and dialogs: the editor, the Examples and Combine tabs, an animated example, the New pixel art and spritesheet import dialogs, the asset credits page, and the backup restore review and refused-backup message, checked with axe against WCAG 2.2 Level AA in the light and dark themes at 1280 by 720 CSS pixels. |
 
 The repository has no Storybook, so there is no component layer.
 

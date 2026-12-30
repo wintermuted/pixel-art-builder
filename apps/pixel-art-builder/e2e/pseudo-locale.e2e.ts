@@ -5,6 +5,7 @@ import { test, type Page } from '@playwright/test';
 import { pseudoLocalizeCatalog, type PseudoLocale } from '@pixel-art-builder/i18n';
 import { expectPseudoLocalized } from '../../../tools/i18n/pseudo-locale-page';
 import en from '../src/i18n/locales/en';
+import { OTHER_APP_BACKUP, RESTORE_BACKUP, chooseBackup } from './backupFiles';
 
 const LOCALES: PseudoLocale[] = ['en-XA', 'en-Arab'];
 
@@ -129,6 +130,23 @@ const VIEWS: {
         'button',
         shown(locale, (catalog) => catalog.credits.back),
       ).waitFor();
+    },
+  },
+  {
+    name: 'backup restore review',
+    open: async (page, locale) => {
+      await chooseBackup(page, RESTORE_BACKUP);
+      await page
+        .getByRole('group', { name: shown(locale, (catalog) => catalog.backup.reviewTitle) })
+        .waitFor();
+    },
+  },
+  {
+    // The other app's name stays as written, inside `translate="no"`.
+    name: 'refused backup',
+    open: async (page) => {
+      await chooseBackup(page, OTHER_APP_BACKUP);
+      await page.getByTestId('backup-problem').locator('bdi').waitFor();
     },
   },
 ];
