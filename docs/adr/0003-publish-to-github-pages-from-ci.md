@@ -9,7 +9,12 @@
   repository's Pages settings with `actions/configure-pages` and builds with it as `SITE_URL`,
   which gives the build its base path, so the published site keeps the same paths. The browser
   checks build without it: the page scans at a domain's root and the pseudo-locale checks under
-  another path, so both kinds of address are tested.
+  another path, so both kinds of address are tested. Since
+  [#19](https://github.com/wintermuted/pixel-art-builder/issues/19)'s configuration change,
+  `wrangler.jsonc` and `apps/pixel-art-builder/public/_headers` set up a Cloudflare Worker that
+  serves the same static files with no Worker code, as corpo's
+  [ADR 0008](https://github.com/wintermuted/corpo/blob/main/docs/adr/0008-host-each-app-on-cloudflare-workers-with-one-shared-deploy-token.md)
+  decides. CI still deploys to GitHub Pages.
 
 ## Context
 

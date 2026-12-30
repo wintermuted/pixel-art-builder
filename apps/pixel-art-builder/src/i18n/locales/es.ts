@@ -256,6 +256,12 @@ const es: Translation<typeof en> = {
     by: 'Por {{author}}',
     license: 'CC0 1.0 (dominio público)',
   },
+  notFound: {
+    title: 'Página no encontrada · Creador de pixel art',
+    heading: 'Página no encontrada',
+    body: 'No hay ninguna página en esta dirección. Puede que el enlace sea incorrecto o que la página se haya movido.',
+    link: 'Abrir el Creador de pixel art',
+  },
 };
 
 export default es;

@@ -1,7 +1,7 @@
 // Loads each Pixel Art Builder view and dialog in both pseudo-locales and fails on text that
 // did not come from a catalog, a wrong <html lang> or dir, and sideways scrolling.
 // Run with `npm run e2e`.
-import { test, type Page } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { pseudoLocalizeCatalog, type PseudoLocale } from '@pixel-art-builder/i18n';
 import { expectPseudoLocalized } from '../../../tools/i18n/pseudo-locale-page';
 import en from '../src/i18n/locales/en';
@@ -165,4 +165,18 @@ for (const { name, open, allow = [] } of VIEWS) {
       });
     });
   }
+}
+
+// The build writes the server's 404 page in each pseudo-locale, at `<locale>/404.html`, from the
+// English catalog. The server shows it at a missing page's own address, at any depth, so its link
+// starts at the path the site is served under.
+for (const locale of LOCALES) {
+  test(`404 page works in ${locale}`, async ({ page }) => {
+    await expectPseudoLocalized(page, `./${locale}/404.html`, { locale });
+    await page
+      .getByRole('link', { name: shown(locale, (catalog) => catalog.notFound.link) })
+      .click();
+    await expect(page).toHaveURL(test.info().project.use.baseURL!);
+    await page.getByRole('heading', { level: 1 }).waitFor();
+  });
 }
