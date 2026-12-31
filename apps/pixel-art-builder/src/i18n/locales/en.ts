@@ -35,6 +35,9 @@ const en = {
   language: {
     change: 'Change language',
   },
+  appSwitcher: {
+    label: 'Switch apps',
+  },
   common: {
     cancel: 'Cancel',
     create: 'Create',

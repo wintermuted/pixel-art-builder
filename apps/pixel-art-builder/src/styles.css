@@ -79,6 +79,14 @@ body {
   border-bottom: 1px solid var(--wm-color-border);
 }
 
+.pixel-footer {
+  display: flex;
+  align-items: center;
+  flex: none;
+  padding: var(--wm-space-2) var(--wm-space-4);
+  border-top: 1px solid var(--wm-color-border);
+}
+
 .pixel-brand {
   display: flex;
   align-items: center;

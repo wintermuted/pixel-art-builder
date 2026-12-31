@@ -20,7 +20,7 @@
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   X-Frame-Options: SAMEORIGIN
-  Content-Security-Policy: frame-ancestors 'self'; base-uri 'self'; object-src 'none'; form-action 'self'
+  Content-Security-Policy: frame-ancestors 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; connect-src 'self' https://jnyeholt.io; img-src 'self' data:; style-src 'self' 'unsafe-inline'
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
 
 # Keeps every workers.dev address out of search results. It doesn't match the app's own

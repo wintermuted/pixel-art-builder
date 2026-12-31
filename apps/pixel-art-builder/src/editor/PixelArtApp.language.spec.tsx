@@ -11,11 +11,16 @@ import PixelArtApp from './PixelArtApp';
 
 const initial = createPixelDocument({ id: 'lang-0000001', name: 'Smoke' });
 
-/** Renders the editor on a store. */
-function renderApp(store: ArtworkStore): void {
+/** Renders the editor on a store, optionally with its app switcher. */
+function renderApp(store: ArtworkStore, showAppSwitcher = false): void {
   render(
     <ThemeProvider storageKey="pixel-art-test-theme">
-      <PixelArtApp store={store} initialDocument={initial} confirm={() => true} />
+      <PixelArtApp
+        store={store}
+        initialDocument={initial}
+        confirm={() => true}
+        showAppSwitcher={showAppSwitcher}
+      />
     </ThemeProvider>,
   );
 }
@@ -83,6 +88,22 @@ describe('Pixel Art Builder messages after a language switch', () => {
       await screen.findByText('Se importó «Sprite» como obra nueva. Guarda para conservarla.'),
     ).toBeInTheDocument();
     expect(screen.queryByText(/Imported "Sprite"/)).not.toBeInTheDocument();
+  });
+
+  test('the footer app switcher has a localized label and does not trigger editor shortcuts', async () => {
+    const storage = new MemoryStorage();
+    renderApp(new BrowserArtworkStore(new LocalPixelLibrary(storage)), true);
+    const footer = screen.getByRole('contentinfo');
+    const switcher = footer.querySelector('wm-app-switcher');
+
+    if (!switcher) throw new Error('The app switcher should be in the footer.');
+    expect(switcher).toHaveAttribute('label', 'Switch apps');
+    await pickSpanish();
+    expect(switcher).toHaveAttribute('label', 'Cambiar de aplicación');
+
+    const event = new KeyboardEvent('keydown', { key: 's', ctrlKey: true, bubbles: true });
+    switcher.dispatchEvent(event);
+    expect(event.defaultPrevented).toBe(false);
   });
 
   test('an error on screen and the reason inside it switch to the new language', async () => {
