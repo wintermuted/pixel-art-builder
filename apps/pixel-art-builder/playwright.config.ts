@@ -40,5 +40,9 @@ export default defineConfig({
     url: `http://127.0.0.1:${PORT}${base}`,
     reuseExistingServer: !process.env.CI,
     timeout: 240_000,
+    // Stops the server with SIGINT, so `vite preview` removes its lock as it exits. Vite 8.4 refuses
+    // to start a second preview for the project while the lock's process looks alive, and in CI's
+    // container a SIGKILLed preview stays a zombie, which does.
+    gracefulShutdown: { signal: 'SIGINT', timeout: 10_000 },
   },
 });
