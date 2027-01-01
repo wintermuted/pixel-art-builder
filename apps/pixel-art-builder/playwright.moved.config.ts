@@ -33,5 +33,7 @@ export default defineConfig({
     url: `http://127.0.0.1:${PORT}${base}`,
     reuseExistingServer: !process.env.CI,
     timeout: 240_000,
+    // Stops the server with SIGINT, so `vite preview` removes its lock. See playwright.config.ts.
+    gracefulShutdown: { signal: 'SIGINT', timeout: 10_000 },
   },
 });
