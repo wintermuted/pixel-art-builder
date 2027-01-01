@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, Card, CardBody } from '@wintermuted/ui-react';
 import AppLogo from './AppLogo';
+import AppSwitcherFooter from './AppSwitcherFooter';
 import AssetAttribution from './AssetAttribution';
 import LanguageSelect from './LanguageSelect';
 import { CRYPTKIN_CREDIT, SPRITESHEET_SAMPLES } from './spritesheetSamples';
@@ -24,11 +25,22 @@ const CREDIT_ENTRIES = [
   ...SPRITESHEET_SAMPLES.map(({ name: asset, credit }) => ({ asset, credit })),
 ];
 
+/** Props for {@link AssetCreditsPage}. */
+interface Props {
+  /** Called when the user leaves the credits page. */
+  onBack: () => void;
+  /** Whether the footer shows the shared app switcher. */
+  showAppSwitcher?: boolean;
+}
+
 /**
  * Shows the credits for every third-party animation and sample spritesheet, with a button back to
  * the editor. Calls `onBack` when the user leaves the page, and focuses the heading when it opens.
  */
-export default function AssetCreditsPage({ onBack }: { onBack: () => void }): React.JSX.Element {
+export default function AssetCreditsPage({
+  onBack,
+  showAppSwitcher = false,
+}: Props): React.JSX.Element {
   const { t } = useTranslation();
   const heading = useRef<HTMLHeadingElement>(null);
 
@@ -70,6 +82,7 @@ export default function AssetCreditsPage({ onBack }: { onBack: () => void }): Re
           </CardBody>
         </Card>
       </main>
+      {showAppSwitcher && <AppSwitcherFooter />}
     </div>
   );
 }

@@ -19,6 +19,7 @@ import { newDocumentId } from '../storage/files';
 import { THEME_STORAGE_KEY } from '../storage/settingsKeys';
 import { ArtworkStore } from '../storage/store';
 import AppLogo from './AppLogo';
+import AppSwitcherFooter from './AppSwitcherFooter';
 import AssetCreditsPage from './AssetCreditsPage';
 import BackupPanel from './BackupPanel';
 import CanvasViewport from './CanvasViewport';
@@ -65,6 +66,8 @@ interface Props {
   confirm?: (message: string) => boolean;
   /** Whether the View panel shows the theme picker. Defaults to `true`. */
   showThemeSelect?: boolean;
+  /** Whether the footer shows the shared app switcher. Defaults to `false`. */
+  showAppSwitcher?: boolean;
   /**
    * The browser storage that the Library tab backs up and restores, such as `localStorage`. The
    * editor's theme must be saved in it under `THEME_STORAGE_KEY`. Without it, as in the canvas
@@ -99,6 +102,7 @@ export default function PixelArtApp({
   initialRevision = null,
   confirm = (message) => window.confirm(message),
   showThemeSelect = true,
+  showAppSwitcher = false,
   backupStorage,
 }: Props): React.JSX.Element {
   const { t, i18n } = useTranslation();
@@ -142,6 +146,12 @@ export default function PixelArtApp({
     if (showCredits) return;
     const handler = (event: KeyboardEvent) => {
       if (!(event.ctrlKey || event.metaKey) || event.altKey) return;
+      if (
+        event
+          .composedPath()
+          .some((target) => target instanceof HTMLElement && target.localName === 'wm-app-switcher')
+      )
+        return;
       const key = event.key.toLowerCase();
       if (key === 's') {
         event.preventDefault();
@@ -348,13 +358,16 @@ export default function PixelArtApp({
           onCreate={session.createNew}
         />
       )}
+      {showAppSwitcher && <AppSwitcherFooter />}
     </div>
   );
 
   return (
     <>
       {editorPage}
-      {showCredits && <AssetCreditsPage onBack={() => setShowCredits(false)} />}
+      {showCredits && (
+        <AssetCreditsPage onBack={() => setShowCredits(false)} showAppSwitcher={showAppSwitcher} />
+      )}
     </>
   );
 }

@@ -33,7 +33,7 @@ export default defineConfig({
       testMatch: 'a11y.e2e.ts',
       use: { colorScheme: 'dark' },
     },
-    { name: 'pseudo-locale', testMatch: 'pseudo-locale.e2e.ts' },
+    { name: 'pseudo-locale', testMatch: ['pseudo-locale.e2e.ts', 'app-switcher.e2e.ts'] },
   ],
   webServer: {
     command: `npx vite build --mode e2e --outDir ${OUT_DIR} && npx vite preview --outDir ${OUT_DIR} --host 127.0.0.1 --port ${PORT} --strictPort`,

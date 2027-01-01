@@ -38,6 +38,9 @@ const es: Translation<typeof en> = {
   language: {
     change: 'Cambiar idioma',
   },
+  appSwitcher: {
+    label: 'Cambiar de aplicación',
+  },
   common: {
     cancel: 'Cancelar',
     create: 'Crear',
