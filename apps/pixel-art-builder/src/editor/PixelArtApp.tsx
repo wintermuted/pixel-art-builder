@@ -149,9 +149,7 @@ export default function PixelArtApp({
       if (
         event
           .composedPath()
-          .some(
-            (target) => target instanceof HTMLElement && target.localName === 'wm-app-switcher',
-          )
+          .some((target) => target instanceof HTMLElement && target.localName === 'wm-app-switcher')
       )
         return;
       const key = event.key.toLowerCase();
